@@ -3,6 +3,7 @@
 application/config/database.php
 application/config/email.php
 application/config/recaptcha.php
+application/config/encryption_key.php
 application/logs/*.php
 !application/logs/index.html
 application/cache/*

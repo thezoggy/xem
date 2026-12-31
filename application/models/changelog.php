@@ -19,10 +19,14 @@ class Changelog{
 
 	function init($element_id=0, $limit=5){
 
-	    if($element_id)
-    		$result = $this->db->query("SELECT * FROM `history` WHERE `element_id` = '".$element_id."' ORDER BY `time` DESC");
-		else
-		    $result = $this->db->query("SELECT * FROM `history` WHERE `element_id` IS NOT NULL AND `silent` = 0 ORDER BY `time` DESC LIMIT 0,".$limit);
+		$this->db->order_by('time', 'desc');
+		if($element_id) {
+			$result = $this->db->get_where('history', array('element_id' => (int)$element_id));
+		} else {
+			$this->db->where('element_id IS NOT NULL', NULL, FALSE);
+			$this->db->limit((int)$limit);
+			$result = $this->db->get_where('history', array('silent' => 0));
+		}
 
         log_message('debug',$this->db->last_query());
     	if(rows($result)){

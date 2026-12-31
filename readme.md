@@ -83,3 +83,16 @@ character-set-server = utf8mb4
 collation-server = utf8mb4_unicode_ci
 sql_mode = "NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION"
 ```
+
+
+## Production configuration
+
+These settings live on the server, outside git:
+
+* **Session key (required).** Copy `application/config/encryption_key.php-sample` to
+  `application/config/encryption_key.php` and return 32+ random characters, for example from
+  `php -r 'echo bin2hex(openssl_random_pseudo_bytes(32)), "\n";'`. Setting `XEM_ENCRYPTION_KEY` in the
+  environment also works. Without a key the site and API keep working, but logins don't persist and
+  an error is logged. Changing the key logs everyone out.
+* **Hide PHP errors.** Add `SetEnv CI_ENV production` to the Apache vhost. Errors are still written to
+  `application/logs/`.

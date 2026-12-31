@@ -38,7 +38,10 @@ class History{
 
 	private function getNewRevisionNumber($obj_id,$obj_type){
 		$rev = 1;
-		$result = $this->db->query("SELECT `revision` FROM `history` WHERE `obj_id` = '".$obj_id."' AND `obj_type` =  '".$obj_type."' ORDER BY `revision` DESC LIMIT 1");
+		$this->db->select('revision');
+		$this->db->order_by('revision', 'desc');
+		$this->db->limit(1);
+		$result = $this->db->get_where('history', array('obj_id' => $obj_id, 'obj_type' => $obj_type));
 		if(rows($result)){
 			$row = getFirst($result);
 			$rev = (int)$row['revision'] + 1;
@@ -53,7 +56,7 @@ class History{
 	function copyHistoryFromTo($from, $to){
 
         log_message('debug', "Copying history from ".$from." to ".$to);
-	    $old_history = $this->db->query("SELECT * FROM `history` WHERE `element_id` = '".$from."'");
+	    $old_history = $this->db->get_where('history', array('element_id' => $from));
 	    if(rows($old_history)){
 
             log_message('debug', "Found ".rows($old_history)." history entries for ".$from);
