@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Xem\Tests\Http;
 
 use GuzzleHttp\Client;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Xem\Tests\Support\Database;
 use Xem\Tests\Support\WritingTestCase;
 
@@ -121,6 +122,88 @@ final class EditFlowTest extends WritingTestCase
     {
         self::assertRedirectsTo('/user/login', self::loginAs('test_editor')->get('/xem/makePublic/' . self::DRAFT));
         self::assertSame(5330, Database::value('SELECT parent FROM elements WHERE id = ?', [self::DRAFT]));
+    }
+
+    public function testPublishingAPendingDraftLeavesTheShowUnlocked(): void
+    {
+        // "Public request" marks the draft pending (4); the published show must not keep that.
+        self::loginAs('test_user')->get('/xem/requestPublic/' . self::DRAFT);
+        self::assertSame(4, Database::value('SELECT status FROM elements WHERE id = ?', [self::DRAFT]));
+
+        self::loginAs('test_admin')->get('/xem/makePublic/' . self::DRAFT);
+
+        self::assertSame(['parent' => 0, 'status' => 1], Database::row('SELECT parent, status FROM elements WHERE id = ?', [self::DRAFT]));
+    }
+
+    public function testPublishingALockedDraftKeepsItsLock(): void
+    {
+        self::post(self::loginAs('test_editor'), '/xem/setLockLevel', ['element_id' => self::DRAFT, 'lvl' => '2']);
+
+        self::loginAs('test_admin')->get('/xem/makePublic/' . self::DRAFT);
+
+        self::assertSame(['parent' => 0, 'status' => 2], Database::row('SELECT parent, status FROM elements WHERE id = ?', [self::DRAFT]));
+    }
+
+    /**
+     * Changing a season, name, rule or passthru changes the show, so its last_modified must move
+     * (it used to move only when the show's own row was saved).
+     *
+     * @return iterable<string, array{string, string, array<string, string>}>
+     */
+    public static function showContentChanges(): iterable
+    {
+        $draft = self::DRAFT;
+        yield 'add a name' => [$draft, '/xem/newAlternativeName', ['element_id' => $draft, 'name' => 'Desencanto', 'language' => 'es', 'season' => 'all']];
+        yield 'add a season' => [$draft, '/xem/newSeason', ['element_id' => $draft, 'location_id' => '2', 'season' => '4', 'season_size' => '10', 'identifier' => '']];
+        yield 'edit a season' => [$draft, '/xem/editSeason', ['season_id' => 'tvdb season 3', 'element_id' => $draft, 'season' => '3', 'size' => '12', 'identifier' => '', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => '']];
+        yield 'delete a season' => [$draft, '/xem/editSeason', ['season_id' => 'tvdb season 3', 'element_id' => $draft, 'delete' => 'true']];
+        yield 'add a rule' => [$draft, '/api/saveCon', ['elementID' => $draft, 'fID' => '2', 'tID' => '6', 'fSeason' => '1', 'fEpisode' => '1', 'tSeason' => '1', 'tEpisode' => '2']];
+        yield 'add a passthru' => [$draft, '/api/savePassthru', ['element_id' => $draft, 'id' => '0', 'origin' => 'tvdb', 'destination' => 'scene', 'type' => 'sxxexx']];
+        yield 'delete a passthru' => [$draft, '/api/deletePassthru', ['element_id' => $draft, 'origin' => 'tvdb', 'destination' => 'master']];
+        yield 'super user edits a public show directly' => ['5580', '/api/savePassthru', ['element_id' => '5580', 'id' => '0', 'origin' => 'tvdb', 'destination' => 'scene', 'type' => 'full']];
+    }
+
+    /** @param array<string, string> $form */
+    #[DataProvider('showContentChanges')]
+    public function testChangesToAShowsContentUpdateItsLastModified(string $element, string $uri, array $form): void
+    {
+        if (($form['season_id'] ?? null) === 'tvdb season 3') {
+            $form['season_id'] = (string) Database::value('SELECT id FROM seasons WHERE element_id = ? AND location_id = 2 AND season = 3', [$element]);
+        }
+        Database::execute("UPDATE elements SET last_modified = '2001-01-01 00:00:00' WHERE id = ?", [$element]);
+
+        self::post(self::loginAs($element === self::DRAFT ? 'test_user' : 'test_super'), $uri, $form);
+
+        self::assertGreaterThan('2001-01-01 00:00:00', Database::value('SELECT last_modified FROM elements WHERE id = ?', [$element]));
+    }
+
+    public function testAliasesThatDifferOnlyInAccentsAreBothKept(): void
+    {
+        $user = self::loginAs('test_user');
+        foreach (['Maô 2099', 'Mao 2099'] as $name) {
+            self::post($user, '/xem/newAlternativeName', ['element_id' => self::DRAFT, 'name' => $name, 'language' => 'us', 'season' => 'all']);
+        }
+
+        self::assertSame(['Mao 2099', 'Maô 2099'], self::draftNames());
+    }
+
+    public function testAnAliasThatDiffersOnlyInCaseIsNotAddedAgain(): void
+    {
+        $user = self::loginAs('test_user');
+        foreach (['Maô 2099', 'MAÔ 2099', 'maô 2099'] as $name) {
+            self::post($user, '/xem/newAlternativeName', ['element_id' => self::DRAFT, 'name' => $name, 'language' => 'us', 'season' => 'all']);
+        }
+
+        self::assertSame(['Maô 2099'], self::draftNames(), 'the first spelling is kept');
+    }
+
+    /** @return list<string> */
+    private static function draftNames(): array
+    {
+        $names = array_column(Database::rows('SELECT name FROM names WHERE element_id = ?', [self::DRAFT]), 'name');
+        sort($names, SORT_STRING);
+
+        return $names;
     }
 
     public function testDeleteAndRestoreAShow(): void
