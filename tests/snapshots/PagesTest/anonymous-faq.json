@@ -1,0 +1,16 @@
+{
+    "request": "GET /faq",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Frequently Asked Questions | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login/faq",
+        "/xem/addShow"
+    ]
+}

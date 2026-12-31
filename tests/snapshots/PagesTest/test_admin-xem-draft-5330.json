@@ -1,0 +1,19 @@
+{
+    "request": "GET /xem/draft/5330",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "Disenchantment | Mapping | Xem",
+    "logged_in": true,
+    "show_links": [
+        5330
+    ],
+    "forms": [
+        "/search",
+        "/xem/addShow",
+        "/xem/editSeason",
+        "/xem/newAlternativeName",
+        "/xem/newSeason",
+        "/xem/setLockLevel"
+    ]
+}

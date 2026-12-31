@@ -1,0 +1,20 @@
+{
+    "request": "POST /api/showRevision",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "element_id": "4945"
+    },
+    "json": {
+        "result": "failure",
+        "data": [],
+        "message": "not enough rights"
+    }
+}

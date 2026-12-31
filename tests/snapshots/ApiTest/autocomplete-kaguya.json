@@ -1,0 +1,31 @@
+{
+    "request": "POST /api/autocomplete",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "term": "kaguya"
+    },
+    "json": {
+        "result": "success",
+        "data": [
+            "Kaguya-sama: Love is War",
+            "Kaguya-sama - Love Is War -Ultra Romantic-",
+            "Kaguya-sama wa Kokurasetai",
+            "Kaguya-sama wa Kokurasetai - First Kiss wa Owaranai",
+            "Kaguya-sama wa Kokurasetai S2",
+            "Kaguya-sama wa Kokurasetai S3",
+            "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+            "Kaguya-sama wa Kokurasetai: Ultra Romantic",
+            "Kaguya-sama: Love is War S2",
+            "Kaguya-sama: Love is War S3"
+        ],
+        "message": ""
+    }
+}

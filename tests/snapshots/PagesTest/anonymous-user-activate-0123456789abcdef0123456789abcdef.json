@@ -1,0 +1,16 @@
+{
+    "request": "GET /user/activate/0123456789abcdef0123456789abcdef",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Xross Entity Map | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login/user/activate/0123456789abcdef0123456789abcdef",
+        "/xem/addShow"
+    ]
+}

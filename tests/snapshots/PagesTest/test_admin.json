@@ -1,0 +1,16 @@
+{
+    "request": "GET /",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "Xross Entity Map | Xem",
+    "logged_in": true,
+    "show_links": [
+        5580,
+        7032
+    ],
+    "forms": [
+        "/search",
+        "/xem/addShow"
+    ]
+}

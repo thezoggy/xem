@@ -67,13 +67,34 @@ database each time. Only the four test accounts can log in to it.
 * `docker compose logs -f app`: Apache and PHP errors
 * `docker compose exec app sh -c 'cat application/logs/*.php'`: CodeIgniter's log
 * `docker compose restart app`: restart; this also empties CodeIgniter's page cache
-* `docker compose down`: stop everything
+* `docker compose --profile test down`: stop everything, including the test app
 * `docker compose down -v`: stop and delete all local databases, including `xem_prod`; the next `up`
   recreates `xem` from the files above
 
 Ports, `DB_NAME`, `DB_DEBUG` and the reCAPTCHA keys can be overridden in `.env` (see `.env.example`).
 The container sets `CI_ENV=docker`, so CodeIgniter reads `application/config/docker/*.php` in place of
 `database.php`, `email.php` and `recaptcha.php`. Production doesn't set `CI_ENV` and is unaffected.
+
+### Tests
+
+`tests/` holds black-box HTTP tests (PHPUnit on PHP 8.4). They check the site from the outside, so
+they keep working while the app moves between CodeIgniter and PHP versions.
+
+```sh
+docker compose run --rm tests                      # whole suite, about 40 seconds
+docker compose run --rm tests --filter MapTest     # PHPUnit arguments pass through
+UPDATE_SNAPSHOTS=1 docker compose run --rm tests   # rewrite expected output after an intended change
+```
+
+* The tests run against a second copy of the app (`app-test`, also at http://localhost:8081) on its
+  own `xem_test` database. That database is rebuilt from the same SQL files as `xem` at the start of
+  each run and before every test that changes data. `xem` and `xem_prod` are never touched.
+* `/map` and `/api` responses are compared with `tests/snapshots/`: status, caching headers, cookies
+  and the JSON body (value types count, key order doesn't). Pages are compared as summaries: title,
+  redirect, linked shows and the forms each user level gets.
+* After an intended change, rerun with `UPDATE_SNAPSHOTS=1` and review `git diff tests/snapshots`
+  before committing.
+* `KnownIssuesTest` records current bugs and security gaps. Fixing one means changing its test.
 
 
 ## Resolving Dependencies

@@ -1,0 +1,28 @@
+{
+    "request": "GET /map/names?id=79824&origin=tvdb",
+    "status": 200,
+    "headers": {
+        "Cache-Control": "max-age=3600, public",
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": {
+            "all": {
+                "us": [
+                    "Naruto Shippuuden"
+                ],
+                "jp": [
+                    "NARUTO 疾風伝",
+                    "Naruto Shippuuden"
+                ]
+            }
+        },
+        "message": ""
+    }
+}

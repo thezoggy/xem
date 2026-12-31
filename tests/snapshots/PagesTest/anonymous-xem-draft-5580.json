@@ -1,0 +1,12 @@
+{
+    "request": "GET /xem/draft/5580",
+    "status": 302,
+    "location": "/xem/show/5580",
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": null,
+    "logged_in": false,
+    "show_links": [],
+    "forms": []
+}

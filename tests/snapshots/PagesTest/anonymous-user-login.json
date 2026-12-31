@@ -1,0 +1,17 @@
+{
+    "request": "GET /user/login",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Login and Registration | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login",
+        "/user/login/user/login",
+        "/xem/addShow"
+    ]
+}

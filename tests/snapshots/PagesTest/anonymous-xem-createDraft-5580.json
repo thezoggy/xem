@@ -1,0 +1,12 @@
+{
+    "request": "GET /xem/createDraft/5580",
+    "status": 302,
+    "location": "/user/login",
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": null,
+    "logged_in": false,
+    "show_links": [],
+    "forms": []
+}

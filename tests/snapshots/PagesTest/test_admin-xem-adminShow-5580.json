@@ -1,0 +1,16 @@
+{
+    "request": "GET /xem/adminShow/5580",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "American Dad! | Mapping | Xem",
+    "logged_in": true,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/xem/addShow",
+        "/xem/clearCache",
+        "/xem/editSeason",
+        "/xem/setLockLevel"
+    ]
+}

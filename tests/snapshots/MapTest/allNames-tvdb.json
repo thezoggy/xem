@@ -1,0 +1,52 @@
+{
+    "request": "GET /map/allNames?origin=tvdb",
+    "status": 200,
+    "headers": {
+        "Cache-Control": "max-age=3600, public",
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": {
+            "257875": [
+                "Lupin III - Mine Fujiko to Iu Onna",
+                "Lupin III Fujiko to Iu Onna",
+                "Lupin the Third - Mine Fujiko to Iu Onna"
+            ],
+            "78812": [
+                "ガンスリンガー・ガール",
+                "Gunslinger Girls",
+                "Gunslinger Girl ~IL TEATRINO~",
+                "Gunslinger Girls II Teatrino",
+                "Gunslinger Girl ~IL TEATRINO~ OVA"
+            ],
+            "173211": [
+                "Mitsudomoe",
+                "Mitsudomoe 2",
+                "Mitsudomoe Zouryouchuu!"
+            ],
+            "79824": [
+                "Naruto Shippuuden",
+                "NARUTO 疾風伝",
+                "Naruto Shippuuden"
+            ],
+            "354198": [
+                "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+                "Kaguya-sama wa Kokurasetai",
+                "Kaguya-sama: Love is War S2",
+                "Kaguya-sama wa Kokurasetai S2",
+                "Kaguya-sama: Love is War S3",
+                "Kaguya-sama wa Kokurasetai S3",
+                "Kaguya-sama wa Kokurasetai: Ultra Romantic",
+                "Kaguya-sama - Love Is War -Ultra Romantic-",
+                "Kaguya-sama wa Kokurasetai - First Kiss wa Owaranai"
+            ]
+        },
+        "message": ""
+    }
+}

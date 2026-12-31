@@ -1,0 +1,20 @@
+{
+    "request": "GET /xem/show/4945",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "Naruto Shippuden | Mapping | Xem",
+    "logged_in": true,
+    "show_links": [
+        4945
+    ],
+    "forms": [
+        "/search",
+        "/xem/addShow",
+        "/xem/clearCache",
+        "/xem/editSeason",
+        "/xem/newAlternativeName",
+        "/xem/newSeason",
+        "/xem/setLockLevel"
+    ]
+}

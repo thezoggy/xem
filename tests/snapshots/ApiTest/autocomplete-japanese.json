@@ -1,0 +1,22 @@
+{
+    "request": "POST /api/autocomplete",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "term": "疾風"
+    },
+    "json": {
+        "result": "success",
+        "data": [
+            "NARUTO 疾風伝"
+        ],
+        "message": ""
+    }
+}

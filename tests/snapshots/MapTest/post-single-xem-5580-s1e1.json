@@ -1,0 +1,29 @@
+{
+    "request": "POST /map/single",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "id": "xem_5580",
+        "origin": "tvdb",
+        "season": "1",
+        "episode": "1"
+    },
+    "json": {
+        "result": "success",
+        "data": {
+            "scene": {
+                "season": 1,
+                "episode": 1,
+                "absolute": 1
+            }
+        },
+        "message": "single mapping for xem_5580 on tvdb."
+    }
+}

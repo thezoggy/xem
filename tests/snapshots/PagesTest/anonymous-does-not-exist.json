@@ -1,0 +1,12 @@
+{
+    "request": "GET /does/not/exist",
+    "status": 404,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "404 Page Not Found",
+    "logged_in": false,
+    "show_links": [],
+    "forms": []
+}

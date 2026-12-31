@@ -1,0 +1,19 @@
+{
+    "request": "GET /index/faq",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Xross Entity Map | Xem",
+    "logged_in": false,
+    "show_links": [
+        5580,
+        7032
+    ],
+    "forms": [
+        "/search",
+        "/user/login/index/faq",
+        "/xem/addShow"
+    ]
+}

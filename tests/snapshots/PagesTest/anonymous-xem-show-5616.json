@@ -1,0 +1,17 @@
+{
+    "request": "GET /xem/show/5616",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Kaguya-sama: Love is War | Mapping | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login/xem/show/5616",
+        "/xem/addShow",
+        "/xem/editSeason"
+    ]
+}

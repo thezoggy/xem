@@ -1,0 +1,25 @@
+{
+    "request": "POST /api/autocomplete",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "term": "naruto"
+    },
+    "json": {
+        "result": "success",
+        "data": [
+            "Naruto",
+            "Naruto Shippuden",
+            "Naruto Shippuuden",
+            "NARUTO 疾風伝"
+        ],
+        "message": ""
+    }
+}

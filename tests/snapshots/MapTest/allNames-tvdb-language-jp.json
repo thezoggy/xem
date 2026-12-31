@@ -1,0 +1,43 @@
+{
+    "request": "GET /map/allNames?origin=tvdb&language=jp",
+    "status": 200,
+    "headers": {
+        "Cache-Control": "max-age=3600, public",
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": {
+            "257875": [
+                "Lupin III - Mine Fujiko to Iu Onna",
+                "Lupin III Fujiko to Iu Onna",
+                "Lupin the Third - Mine Fujiko to Iu Onna"
+            ],
+            "78812": [
+                "ガンスリンガー・ガール"
+            ],
+            "173211": [
+                "Mitsudomoe",
+                "Mitsudomoe Zouryouchuu!"
+            ],
+            "79824": [
+                "NARUTO 疾風伝",
+                "Naruto Shippuuden"
+            ],
+            "354198": [
+                "Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
+                "Kaguya-sama wa Kokurasetai",
+                "Kaguya-sama wa Kokurasetai S2",
+                "Kaguya-sama wa Kokurasetai S3",
+                "Kaguya-sama wa Kokurasetai: Ultra Romantic",
+                "Kaguya-sama wa Kokurasetai - First Kiss wa Owaranai"
+            ]
+        },
+        "message": ""
+    }
+}

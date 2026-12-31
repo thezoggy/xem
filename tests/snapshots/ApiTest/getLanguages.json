@@ -1,0 +1,46 @@
+{
+    "request": "GET /api/getLanguages",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": [
+            {
+                "id": "cn",
+                "name": "Chinese"
+            },
+            {
+                "id": "de",
+                "name": "Deutsch"
+            },
+            {
+                "id": "es",
+                "name": "Spanish"
+            },
+            {
+                "id": "fr",
+                "name": "Français"
+            },
+            {
+                "id": "it",
+                "name": "Italian"
+            },
+            {
+                "id": "jp",
+                "name": "Japanese"
+            },
+            {
+                "id": "us",
+                "name": "English"
+            }
+        ],
+        "message": ""
+    }
+}

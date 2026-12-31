@@ -1,0 +1,19 @@
+{
+    "request": "GET /search?q=naruto",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "naruto | Search | Xem",
+    "logged_in": false,
+    "show_links": [
+        26,
+        4945
+    ],
+    "forms": [
+        "/search",
+        "/user/login/search",
+        "/xem/addShow"
+    ]
+}

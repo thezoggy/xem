@@ -1,0 +1,16 @@
+{
+    "request": "GET /search?q=zzz",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "zzz | Search | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login/search",
+        "/xem/addShow"
+    ]
+}

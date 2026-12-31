@@ -58,7 +58,66 @@ services:
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
+  # --- Tests: `docker compose run --rm tests` (see readme.md) -------------------------------
+  # A second copy of the app on its own database (xem_test) and page cache, so test runs never
+  # touch the dev databases.
+  app-test:
+    image: xem-app:php5.6
+    build: ./docker/app
+    profiles: [test]
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      CI_ENV: docker
+      DB_HOST: db
+      DB_USER: xem
+      DB_PASS: xem
+      DB_NAME: xem_test
+      DB_DEBUG: "false"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    ports:
+      - "127.0.0.1:${APP_TEST_PORT:-8081}:80"
+    volumes:
+      - .:/var/www/html
+      - test-cache:/var/www/html/application/cache
+      - test-logs:/var/www/html/application/logs
+    healthcheck:
+      # A static file: xem_test may not exist until the test run creates it.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/robots.txt"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  tests:
+    build: ./docker/tests
+    image: xem-tests:php8.4
+    profiles: [test]
+    depends_on:
+      app-test:
+        condition: service_healthy
+    environment:
+      XEM_BASE_URL: http://app-test
+      XEM_DB_HOST: db
+      XEM_DB_ROOT_PASSWORD: root
+      XEM_TEST_DB: xem_test
+      XEM_PAGE_CACHE_DIR: /app-cache
+      XEM_MAILPIT_URL: http://mailpit:8025
+      UPDATE_SNAPSHOTS: ${UPDATE_SNAPSHOTS:-}
+    volumes:
+      - ./tests:/tests
+      - tests-vendor:/tests/vendor
+      - test-cache:/app-cache
+      - ./project_meta_data/xem.sql:/sql/01-schema.sql:ro
+      - ./docker/db/init:/sql/init:ro
+
 volumes:
   db-data:
   app-cache:
   app-logs:
+  test-cache:
+  test-logs:
+  tests-vendor:

@@ -1,0 +1,495 @@
+{
+    "request": "GET /map/all?id=5418&origin=anidb",
+    "status": 200,
+    "headers": {
+        "Cache-Control": "max-age=3600, public",
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": [
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 1,
+                    "absolute": 1
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 1,
+                    "absolute": 1
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 1,
+                    "absolute": 1
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 2,
+                    "absolute": 2
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 2,
+                    "absolute": 2
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 2,
+                    "absolute": 2
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 3,
+                    "absolute": 3
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 3,
+                    "absolute": 3
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 3,
+                    "absolute": 3
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 4,
+                    "absolute": 4
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 4,
+                    "absolute": 4
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 4,
+                    "absolute": 4
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 5,
+                    "absolute": 5
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 5,
+                    "absolute": 5
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 5,
+                    "absolute": 5
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 6,
+                    "absolute": 6
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 6,
+                    "absolute": 6
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 6,
+                    "absolute": 6
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 7,
+                    "absolute": 7
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 7,
+                    "absolute": 7
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 7,
+                    "absolute": 7
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 8,
+                    "absolute": 8
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 8,
+                    "absolute": 8
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 8,
+                    "absolute": 8
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 9,
+                    "absolute": 9
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 9,
+                    "absolute": 9
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 9,
+                    "absolute": 9
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 10,
+                    "absolute": 10
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 10,
+                    "absolute": 10
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 10,
+                    "absolute": 10
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 11,
+                    "absolute": 11
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 11,
+                    "absolute": 11
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 11,
+                    "absolute": 11
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 12,
+                    "absolute": 12
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 12,
+                    "absolute": 12
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 12,
+                    "absolute": 12
+                }
+            },
+            {
+                "scene": {
+                    "season": 1,
+                    "episode": 13,
+                    "absolute": 13
+                },
+                "tvdb": {
+                    "season": 1,
+                    "episode": 13,
+                    "absolute": 13
+                },
+                "anidb": {
+                    "season": 1,
+                    "episode": 13,
+                    "absolute": 13
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 1,
+                    "absolute": 1
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 1,
+                    "absolute": 14
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 1,
+                    "absolute": 1
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 2,
+                    "absolute": 2
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 2,
+                    "absolute": 15
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 2,
+                    "absolute": 2
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 3,
+                    "absolute": 3
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 3,
+                    "absolute": 16
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 3,
+                    "absolute": 3
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 4,
+                    "absolute": 4
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 4,
+                    "absolute": 17
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 4,
+                    "absolute": 4
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 5,
+                    "absolute": 5
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 5,
+                    "absolute": 18
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 5,
+                    "absolute": 5
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 6,
+                    "absolute": 6
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 6,
+                    "absolute": 19
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 6,
+                    "absolute": 6
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 7,
+                    "absolute": 7
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 7,
+                    "absolute": 20
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 7,
+                    "absolute": 7
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 8,
+                    "absolute": 8
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 8,
+                    "absolute": 21
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 8,
+                    "absolute": 8
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 9,
+                    "absolute": 9
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 9,
+                    "absolute": 22
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 9,
+                    "absolute": 9
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 10,
+                    "absolute": 10
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 10,
+                    "absolute": 23
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 10,
+                    "absolute": 10
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 11,
+                    "absolute": 11
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 11,
+                    "absolute": 24
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 11,
+                    "absolute": 11
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 12,
+                    "absolute": 12
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 12,
+                    "absolute": 25
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 12,
+                    "absolute": 12
+                }
+            },
+            {
+                "scene": {
+                    "season": 2,
+                    "episode": 13,
+                    "absolute": 13
+                },
+                "tvdb": {
+                    "season": 2,
+                    "episode": 13,
+                    "absolute": 26
+                },
+                "anidb": {
+                    "season": 2,
+                    "episode": 13,
+                    "absolute": 13
+                }
+            },
+            {
+                "scene": {
+                    "season": 3,
+                    "episode": 1,
+                    "absolute": 1
+                },
+                "tvdb": {
+                    "season": 0,
+                    "episode": 1,
+                    "absolute": 0
+                },
+                "anidb": {
+                    "season": 3,
+                    "episode": 1,
+                    "absolute": 1
+                }
+            },
+            {
+                "scene": {
+                    "season": 3,
+                    "episode": 2,
+                    "absolute": 2
+                },
+                "tvdb": {
+                    "season": 0,
+                    "episode": 2,
+                    "absolute": 0
+                },
+                "anidb": {
+                    "season": 3,
+                    "episode": 2,
+                    "absolute": 2
+                }
+            }
+        ],
+        "message": "full mapping for 5418 on anidb."
+    }
+}

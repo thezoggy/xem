@@ -1,0 +1,21 @@
+{
+    "name": "xem/http-tests",
+    "description": "Black-box HTTP tests for XEM, run against the Docker app (see readme.md)",
+    "type": "project",
+    "license": "GPL-3.0-only",
+    "require": {
+        "php": "^8.4"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Xem\\Tests\\": ""
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^8.9",
+        "phpunit/phpunit": "^13.5"
+    }
+}

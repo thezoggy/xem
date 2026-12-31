@@ -1,0 +1,17 @@
+{
+    "request": "GET /map/names?id=73141&origin=tvdb",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "failure",
+        "data": [],
+        "message": "no extra names for tvdb_id 73141 found"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "request": "GET /search?q=American+Dad",
+    "status": 302,
+    "location": "/xem/show/5580",
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": null,
+    "logged_in": false,
+    "show_links": [],
+    "forms": []
+}

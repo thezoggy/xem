@@ -1,0 +1,20 @@
+{
+    "request": "POST /api/autocomplete",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "form": {
+        "term": "zzzz"
+    },
+    "json": {
+        "result": "success",
+        "data": [],
+        "message": ""
+    }
+}

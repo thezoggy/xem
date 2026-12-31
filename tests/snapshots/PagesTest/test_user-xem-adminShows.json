@@ -1,0 +1,10 @@
+{
+    "request": "GET /xem/adminShows",
+    "status": 302,
+    "location": "/xem/shows",
+    "set_cookie": [],
+    "title": null,
+    "logged_in": false,
+    "show_links": [],
+    "forms": []
+}

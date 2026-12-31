@@ -1,0 +1,14 @@
+{
+    "request": "GET /user",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "User Center | Xem",
+    "logged_in": true,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/changePw",
+        "/xem/addShow"
+    ]
+}

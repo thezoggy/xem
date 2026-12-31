@@ -13,6 +13,7 @@ application/cache/*
 ########################
 .env
 *.sql.gz
+tests/vendor/
 
 #  IDE specific      #
 ######################

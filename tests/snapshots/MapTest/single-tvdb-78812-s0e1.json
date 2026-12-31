@@ -1,0 +1,28 @@
+{
+    "request": "GET /map/single?id=78812&origin=tvdb&season=0&episode=1",
+    "status": 200,
+    "headers": {
+        "Content-Encoding": "gzip",
+        "Content-Type": "application/json",
+        "Set-Cookie": [
+            "ci_session"
+        ],
+        "Vary": "Accept-Encoding"
+    },
+    "json": {
+        "result": "success",
+        "data": {
+            "scene": {
+                "season": 3,
+                "episode": 1,
+                "absolute": 1
+            },
+            "anidb": {
+                "season": 3,
+                "episode": 1,
+                "absolute": 1
+            }
+        },
+        "message": "single mapping for 78812 on tvdb."
+    }
+}

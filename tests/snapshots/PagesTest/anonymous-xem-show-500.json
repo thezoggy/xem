@@ -1,0 +1,17 @@
+{
+    "request": "GET /xem/show/500",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Scrubs | Mapping | Xem",
+    "logged_in": false,
+    "show_links": [],
+    "forms": [
+        "/search",
+        "/user/login/xem/show/500",
+        "/xem/addShow",
+        "/xem/editSeason"
+    ]
+}

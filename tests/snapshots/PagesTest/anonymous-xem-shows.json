@@ -1,0 +1,26 @@
+{
+    "request": "GET /xem/shows",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Shows | Xem",
+    "logged_in": false,
+    "show_links": [
+        25,
+        26,
+        500,
+        1525,
+        1829,
+        4945,
+        5330,
+        5580,
+        5616
+    ],
+    "forms": [
+        "/search",
+        "/user/login/xem/shows",
+        "/xem/addShow"
+    ]
+}

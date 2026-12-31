@@ -1,0 +1,18 @@
+{
+    "request": "GET /xem/changelog/5616",
+    "status": 200,
+    "location": null,
+    "set_cookie": [
+        "ci_session"
+    ],
+    "title": "Xross Entity Map | Xem",
+    "logged_in": false,
+    "show_links": [
+        5616
+    ],
+    "forms": [
+        "/search",
+        "/user/login/xem/changelog/5616",
+        "/xem/addShow"
+    ]
+}

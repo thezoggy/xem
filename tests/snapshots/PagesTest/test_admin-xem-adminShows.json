@@ -1,0 +1,24 @@
+{
+    "request": "GET /xem/adminShows",
+    "status": 200,
+    "location": null,
+    "set_cookie": [],
+    "title": "Shows | Xem",
+    "logged_in": true,
+    "show_links": [
+        25,
+        26,
+        234,
+        500,
+        1525,
+        1829,
+        4945,
+        5330,
+        5580,
+        5616
+    ],
+    "forms": [
+        "/search",
+        "/xem/addShow"
+    ]
+}
