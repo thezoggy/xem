@@ -92,14 +92,22 @@ final class ApiTest extends HttpTestCase
         self::assertSame('Naruto Shippuuden', Database::value('SELECT name FROM names WHERE id = 7848'));
     }
 
-    public function testShowRevisionListsTheShowsHistory(): void
+    /** @return iterable<string, array{string, string}> */
+    public static function revisionViewers(): iterable
     {
-        $response = self::post(self::loginAs('test_editor'), '/api/showRevision', ['element_id' => '5616']);
+        yield 'super user on a public show' => ['test_super', '5616'];
+        yield 'editor on a draft' => ['test_editor', '7032'];
+    }
+
+    #[DataProvider('revisionViewers')]
+    public function testShowRevisionListsTheShowsHistory(string $user, string $element): void
+    {
+        $response = self::post(self::loginAs($user), '/api/showRevision', ['element_id' => $element]);
         $json = self::json($response);
 
         self::assertNoPhpErrors($response);
         self::assertSame('success', $json['result']);
-        self::assertCount(Database::value('SELECT COUNT(*) FROM history WHERE element_id = 5616'), $json['data']);
+        self::assertCount(Database::value('SELECT COUNT(*) FROM history WHERE element_id = ?', [$element]), $json['data']);
         foreach ($json['data'] as $revision) {
             self::assertSame(['time', 'revision', 'type', 'action', 'user', 'diff', 'old', 'new'], array_keys($revision));
             self::assertContains($revision['user'], ['test_user', 'test_editor', 'test_admin', 'test_super']);

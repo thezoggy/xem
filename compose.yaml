@@ -13,6 +13,8 @@ services:
         condition: service_started
     environment:
       CI_ENV: docker
+      # Dev-only session key; never use it anywhere else (see "Encryption Key" in config.php).
+      XEM_ENCRYPTION_KEY: docker-dev-key-not-secret-0123456789abcdef
       DB_HOST: db
       DB_USER: xem
       DB_PASS: xem
@@ -72,6 +74,7 @@ services:
         condition: service_started
     environment:
       CI_ENV: docker
+      XEM_ENCRYPTION_KEY: docker-dev-key-not-secret-0123456789abcdef
       DB_HOST: db
       DB_USER: xem
       DB_PASS: xem
