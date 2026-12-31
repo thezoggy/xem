@@ -29,7 +29,7 @@
                         <?=form_open("xem/setLockLevel",array('id'=>'setLockLevelForm'))?>
                         <?=form_hidden("element_id",$fullelement->id)?>
                         <div class="btnWrapper"><i class='icon-lock'></i> Lock Level at
-                            <select name="lvl" onchange="this.form.submit();">
+                            <select name="lvl" onchange="if (this.value) this.form.submit();">
                                 <option value="">Choose</option>
                                 <?for($i = 1; $i <= 3; $i++):?>
                                 <option value="<?=$i?>" <?if($fullelement->status == $i){ echo 'selected="selected"';} ?>><?=$i?></option>
