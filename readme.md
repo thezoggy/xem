@@ -24,8 +24,9 @@ docker compose up -d --build
 | Sent email (Mailpit) | http://localhost:8025 |
 | MariaDB | `127.0.0.1:3307`, user `xem` / password `xem` (root password `root`) |
 
-The `xem` database starts with the empty schema from `project_meta_data/xem.sql` plus four test
-accounts, all with the password `xem-dev`:
+The `xem` database holds the test data: the schema from `project_meta_data/xem.sql`, four test
+accounts (all with the password `xem-dev`) and a small slice of real shows
+(`docker/db/init/03-fixtures.sql`).
 
 | User | Level |
 |---|---|
@@ -33,6 +34,16 @@ accounts, all with the password `xem-dev`:
 | `test_editor` | 3 |
 | `test_admin` | 4 |
 | `test_super` | 5 |
+
+The 10 shows keep their prod IDs, so their `/map` output matches thexem.info. They were picked to
+cover locked, deleted and draft shows, anime absolute numbering, passthrus and per-season names (see
+`scripts/build-fixtures.sh`). Catalog-wide endpoints such as `/map/havemap` and `/map/allNames` only
+list these shows.
+
+* `scripts/reset-db.sh` rebuilds `xem` from these files, discarding local edits. It also accepts
+  another database name (for example `scripts/reset-db.sh xem_test`) and never touches `xem_prod`.
+* `scripts/build-fixtures.sh` regenerates `03-fixtures.sql` from `xem_prod` (see below). Edit its
+  show list rather than the generated file.
 
 Registration is closed (`REGISTRATION_OPEN` in `application/config/constants.php`). Activation
 emails link to thexem.info; swap the host for `localhost:8080` to activate an account locally.
@@ -57,7 +68,8 @@ database each time. Only the four test accounts can log in to it.
 * `docker compose exec app sh -c 'cat application/logs/*.php'`: CodeIgniter's log
 * `docker compose restart app`: restart; this also empties CodeIgniter's page cache
 * `docker compose down`: stop everything
-* `docker compose down -v`: stop and delete the databases; the next `up` recreates `xem` from the schema
+* `docker compose down -v`: stop and delete all local databases, including `xem_prod`; the next `up`
+  recreates `xem` from the files above
 
 Ports, `DB_NAME`, `DB_DEBUG` and the reCAPTCHA keys can be overridden in `.env` (see `.env.example`).
 The container sets `CI_ENV=docker`, so CodeIgniter reads `application/config/docker/*.php` in place of
