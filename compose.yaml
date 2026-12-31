@@ -1,0 +1,63 @@
+# Local development / CI only. Prod runs Apache + mod_php directly (see readme.md).
+# Settings can be overridden in a local .env file (see .env.example).
+name: xem
+
+services:
+  app:
+    build: ./docker/app
+    image: xem-app:php5.6
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      CI_ENV: docker
+      DB_HOST: db
+      DB_USER: xem
+      DB_PASS: xem
+      DB_NAME: ${DB_NAME:-xem}
+      DB_DEBUG: ${DB_DEBUG:-false}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      RECAPTCHA_SITE_KEY: ${RECAPTCHA_SITE_KEY:-}
+      RECAPTCHA_SECRET_KEY: ${RECAPTCHA_SECRET_KEY:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html
+      # Keep CodeIgniter's generated cache/log files out of the checkout.
+      - app-cache:/var/www/html/application/cache
+      - app-logs:/var/www/html/application/logs
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: xem
+      MARIADB_USER: xem
+      MARIADB_PASSWORD: xem
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/db/conf.d/xem.cnf:/etc/mysql/conf.d/xem.cnf:ro
+      # Only run when db-data is first created; reset with `docker compose down -v`.
+      - ./project_meta_data/xem.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/db/init/02-test-users.sql:/docker-entrypoint-initdb.d/02-test-users.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  db-data:
+  app-cache:
+  app-logs:

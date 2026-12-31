@@ -9,6 +9,61 @@ XEM lets you create a map for an easy overview of all the different counting and
 In action here http://thexem.info/
 
 
+## Local development (Docker)
+
+Runs the site the way production does (Apache + mod_php 5.6), with MariaDB 11.4 and
+[Mailpit](https://mailpit.axllent.org/) catching all outgoing email. Needs Docker with Compose v2.
+
+```sh
+docker compose up -d --build
+```
+
+| What | Where |
+|---|---|
+| Site | http://localhost:8080 |
+| Sent email (Mailpit) | http://localhost:8025 |
+| MariaDB | `127.0.0.1:3307`, user `xem` / password `xem` (root password `root`) |
+
+The `xem` database starts with the empty schema from `project_meta_data/xem.sql` plus four test
+accounts, all with the password `xem-dev`:
+
+| User | Level |
+|---|---|
+| `test_user` | 1 |
+| `test_editor` | 3 |
+| `test_admin` | 4 |
+| `test_super` | 5 |
+
+Registration is closed (`REGISTRATION_OPEN` in `application/config/constants.php`). Activation
+emails link to thexem.info; swap the host for `localhost:8080` to activate an account locally.
+
+### Using a copy of production data
+
+Production dumps must be anonymized first (no real emails, usernames or password hashes) and kept
+outside the repo. With an anonymized dump at `~/xem-data/xem-anon-YYYYMMDD.sql.gz`:
+
+```sh
+scripts/import-anon-dump.sh    # newest ~/xem-data/xem-anon-*.sql.gz, or pass a path
+cp .env.example .env           # then set DB_NAME=xem_prod
+docker compose up -d
+```
+
+The import script refuses dumps without the `_anonymized` marker table and replaces the `xem_prod`
+database each time. Only the four test accounts can log in to it.
+
+### Everyday commands
+
+* `docker compose logs -f app`: Apache and PHP errors
+* `docker compose exec app sh -c 'cat application/logs/*.php'`: CodeIgniter's log
+* `docker compose restart app`: restart; this also empties CodeIgniter's page cache
+* `docker compose down`: stop everything
+* `docker compose down -v`: stop and delete the databases; the next `up` recreates `xem` from the schema
+
+Ports, `DB_NAME`, `DB_DEBUG` and the reCAPTCHA keys can be overridden in `.env` (see `.env.example`).
+The container sets `CI_ENV=docker`, so CodeIgniter reads `application/config/docker/*.php` in place of
+`database.php`, `email.php` and `recaptcha.php`. Production doesn't set `CI_ENV` and is unaffected.
+
+
 ## Resolving Dependencies
 
 ### PHP 5.x

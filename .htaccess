@@ -1,3 +1,8 @@
+# Local dev files; the repo root is also the prod web root.
+<FilesMatch "^(compose\.ya?ml|\.env.*)$">
+    Deny from all
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     #RewriteBase /

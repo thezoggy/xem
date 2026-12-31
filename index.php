@@ -17,8 +17,11 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  *
+ * Set CI_ENV in the server environment to override (the Docker setup uses
+ * "docker", which loads application/config/docker/*). Defaults to development.
+ *
  */
-	define('ENVIRONMENT', 'development');
+	define('ENVIRONMENT', getenv('CI_ENV') ?: 'development');
 /*
  *---------------------------------------------------------------
  * ERROR REPORTING
@@ -33,6 +36,7 @@ if (defined('ENVIRONMENT'))
 	switch (ENVIRONMENT)
 	{
 		case 'development':
+		case 'docker':
 			error_reporting(E_ALL);
 		break;
 

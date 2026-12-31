@@ -9,6 +9,11 @@ application/cache/*
 !application/cache/index.html
 !application/cache/.htaccess
 
+#  Local dev (Docker)  #
+########################
+.env
+*.sql.gz
+
 #  IDE specific      #
 ######################
 *.bak

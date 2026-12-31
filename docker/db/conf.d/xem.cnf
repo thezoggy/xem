@@ -1,0 +1,11 @@
+[mysqld]
+# Same modes the readme recommends for prod; STRICT_TRANS_TABLES and ONLY_FULL_GROUP_BY break drafts and search.
+sql_mode = "NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+# MariaDB 11.x would otherwise give tables that only name a charset (e.g. `users`) a uca1400
+# collation; prod MySQL gives them the charset's classic default.
+character_set_collations = "utf8mb3=utf8mb3_general_ci,utf8mb4=utf8mb4_general_ci"
+
+skip-name-resolve
