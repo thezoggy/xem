@@ -143,6 +143,11 @@ class Xem extends SuperController {
                     // newPublic is pretty much "this"
     		        $newPublic = $fullElement->element;
     		        $newPublic->parent = 0;
+					// A draft's own lock (1-3) carries over; anything else, notably a pending
+					// public request (4), leaves the published show unlocked.
+					if($newPublic->status < 1 || $newPublic->status > 3) {
+						$newPublic->status = 1;
+					}
     		        $newPublic->save();
 
                     $this->oh->history->createEvent('draft_accepted', $newPublic);

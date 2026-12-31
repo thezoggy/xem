@@ -60,7 +60,6 @@ class DBObject{
             }
             $this->db->insert($this->table, $valueArray);
             log_message('debug', $this->db->last_query());
-            // TODO: update element_id last_modified to reflect change in names?
             if(!$this->id) {
                 $this->id = (int)$this->db->insert_id();
             }
@@ -160,6 +159,10 @@ class DBObject{
             $this->oh->dbcache->clearNamespace($this->id);
         } elseif($this->className == 'season' OR $this->className == 'name' OR $this->className == 'directrule' OR $this->className == 'passthru') {
             $this->oh->dbcache->clearNamespace($this->element_id);
+            // Seasons, names, rules and passthrus are part of their show, so a change here is a change to the show.
+            if(isset($this->element_id) && $this->element_id) {
+                $this->db->update('elements', array('last_modified' => date('c')), array('id' => (int)$this->element_id));
+            }
         }
     }
 
@@ -172,7 +175,6 @@ class DBObject{
 			$this->clearNamespace();
 			$this->db->delete($this->table,array("id"=>$this->id));
 			$this->id = 0;
-            // TODO: update element_id last_modified to reflect change in names?
 			return true;
 		}
 		else
