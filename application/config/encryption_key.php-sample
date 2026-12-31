@@ -1,0 +1,11 @@
+<?php  if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/*
+| Session signing key (see "Encryption Key" in config.php).
+|
+| Copy this file to encryption_key.php (gitignored) and return 32+ random characters, e.g. from:
+|   php -r 'echo bin2hex(openssl_random_pseudo_bytes(32)), "\n";'
+|
+| Alternatively set XEM_ENCRYPTION_KEY in the server environment. Changing the key logs everyone out.
+| While no key is configured the site keeps working, but logins don't persist.
+*/
+return '';

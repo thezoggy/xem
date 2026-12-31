@@ -6,6 +6,8 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     #RewriteBase /
+    # Never serve dot-files or dot-directories (.git, .gitignore, ...): the repo root is the web root.
+    RewriteRule (^|/)\.(?!well-known/) - [F]
     RewriteCond %{REQUEST_URI} ^system.*
     RewriteRule ^(.*)$ /index.php?/$1 [L]
     RewriteCond %{REQUEST_URI} ^application.*

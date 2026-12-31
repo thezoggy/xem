@@ -86,6 +86,11 @@ class Api extends CI_Controller {
 			$this->_fullOut('failure',array(),"not enough rights");
 			return false;
 		}
+		// An existing passthru may only be changed through the show it belongs to.
+		if((int)$_POST['id'] && elementIdOf($this->db, 'passthrus', $_POST['id']) !== (int)$_POST['element_id']) {
+			$this->_fullOut('failure',array(),"not enough rights");
+			return false;
+		}
 		$origin = new Location($this->oh);
 		$origin->name = $_POST['origin'];
 		$origin->load();
@@ -116,7 +121,7 @@ class Api extends CI_Controller {
 	}
 
 	public function deletePassthru(){
-		if(!$this->session->userdata('logged_in')) {
+		if(!hasEditRight($this->oh, $_POST['element_id'])) {
 			$this->_fullOut('failure',array(),"not enough rights");
 			return false;
 		}
@@ -175,7 +180,7 @@ class Api extends CI_Controller {
 	}
 
 	function saveAltenativeName(){
-		if(!hasEditRight($this->oh, $_POST['element_id'])) {
+		if(!hasEditRight($this->oh, $_POST['element_id']) || elementIdOf($this->db, 'names', $_POST['name_id']) !== (int)$_POST['element_id']) {
 			$this->_fullOut('failure',array(),"not enough rights");
 			return false;
 		}
@@ -187,7 +192,7 @@ class Api extends CI_Controller {
 	}
 
 	function deleteAltenativeName(){
-		if(!hasEditRight($this->oh, $_POST['element_id'])) {
+		if(!hasEditRight($this->oh, $_POST['element_id']) || elementIdOf($this->db, 'names', $_POST['name_id']) !== (int)$_POST['element_id']) {
 			$this->_fullOut('failure',array(),"not enough rights");
 			return false;
 		}
@@ -204,9 +209,10 @@ class Api extends CI_Controller {
 		}
 		$out = array();
 
-		$obj_id = $_POST['element_id'];
+		$obj_id = (int)$_POST['element_id'];
 
-		$result = $this->db->query("SELECT * FROM `history` WHERE `element_id` = '".$obj_id."' ORDER BY `time` DESC");
+		$this->db->order_by('time', 'desc');
+		$result = $this->db->get_where('history', array('element_id' => $obj_id));
 		if(rows($result)){
 			foreach($result->result() as $curRevsion){
 				$newRaw = json_decode($curRevsion->new_data,true);
@@ -269,12 +275,6 @@ class Api extends CI_Controller {
 
 	}
 
-	function getLanguagesForSelect(){
-	   $out = buildSimpleLanguageArray();
-	   $out['selected'] = 'gb';
-	   $this->output->set_content_type('application/json')->set_output(json_encode($out));
-    }
-
 	function getLanguages(){
 	    $langs = $this->db->get('languages');
 	    // i will let this crash when no languages are set a check does not make sense in running env
@@ -285,6 +285,10 @@ class Api extends CI_Controller {
     function nameUpdate(){
 		if(!$this->session->userdata('logged_in')) {
 			redirect('user/login');
+		}
+		if(!hasEditRight($this->oh, elementIdOf($this->db, 'names', $_POST['name_id']))) {
+			$this->_fullOut('failure',array(),"not enough rights");
+			return false;
 		}
         $name = new Name($this->oh, $_POST['name_id']);
         if(isset($_POST['name']) && $_POST['name'] != '') {
@@ -326,147 +330,5 @@ class Api extends CI_Controller {
 			$data=array();
 		$this->output->set_content_type('application/json')->set_output(json_encode(array('result'=>$status,'data'=>$data,'message'=>$message)));
 	}
-
-
-
-	//old
-	function episodeAdress(){
-		$out = array();
-
-		$show = $_GET['show'];
-		$originName = $_GET['origin'];
-		$destinationName = $_GET['destination'];
-		$oSeason = $_GET['season'];
-		$oEpisode = $_GET['episode'];
-		$oAbEpisode = false;
-		if(isset($_GET['absoluteEp']))
-			$oAbEpisode = $_GET['absoluteEp'];
-
-		try {
-			$originRes = $this->db->get_where("location",array("name"=>$originName));
-			$originRes = $originRes->result();
-			if(!isset($originRes[0]))
-				throw new Exception("no origin");
-			$origin = $originRes[0]->id	;
-
-			$destinationRes = $this->db->get_where("location",array("name"=>$destinationName));
-			$destinationRes = $destinationRes->result();
-			if(!isset($destinationRes[0]))
-				throw new Exception("no destination");
-			$destination = $destinationRes[0]->id;
-
-			$element = $this->db->get_where("element-map",array("location_id"=>$origin,"id"=>$show));
-			$element = $element->result();
-			if(!isset($element[0]))
-				throw new Exception("no show");
-			$elementID = $element[0]->element_id;
-
-			$sRuleID = 0;
-
-			$out['names'] = array();
-			$seNames = $this->db->get_where("names",array("element"=>$elementID));
-			if($seNames)
-				if($seNames->num_rows()){
-					foreach($seNames->result() as $name){
-						if($name->season == $oSeason)
-							$out['names'][] = $name->name;
-					}
-				}
-			$rule = false;
-			$rule_map = $this->db->get_where("rule-map",array("origin"=>$origin,"destination"=>$destination,"element"=>$elementID));
-			$rule_map = $rule_map->result();
-			if(!isset($rule_map[0]))
-				throw new Exception("no rule for origin destination combination for this show");
-			$rule_mapID = $rule_map[0]->id;
-
-			$rules = $this->db->get_where("offset-rule",array("rule_map"=>$rule_mapID));
-			if($rules){
-				if($rules->num_rows()){
-					$rule = $this->_getBestRule($rules->result(), $oSeason, $oEpisode);
-				}
-			}
-			if(!isset($rule)||!$rule){
-				$rule = new OffsetRule($this->db);
-				$out['note'] = "default|no rule found";
-			}
-			$out['season'] = $rule->sOff + $oSeason;
-			$out['episode'] = $rule->eOff + $oEpisode;
-
-
-		} catch (Exception $e) {
-		    echo 'Exception abgefangen: ',  $e->getMessage(), "\n";
-		}
-
-		print json_encode($out);
-
-
-	}
-	function sceneExcpetions(){
-		$locations = $this->db->get('locations');
-		$tvdb_id = 0;
-		foreach($locations->result() as $loc){
-			if($loc->name == "tvdb"){
-				$tvdb_id = $loc->id;
-			}
-		}
-
-		$this->output->set_header("Content-Type: text/plain charset=UTF-8\r\n");
-
-		$el_loc_map = $this->db->get_where('element-map',array("location_id"=>$tvdb_id));
-		foreach($el_loc_map->result() as $curMap){
-			$names = $this->db->get_where('names',array('element'=>$curMap->element_id));
-			$namesStrings = array();
-			if($names){
-				if($names->num_rows()){
-					foreach($names->result() as $name){
-						if($name->season == -1)
-							$namesStrings[] = str_replace("'", "\'",$name->name);
-					}
-				}
-			}
-			if(count($namesStrings) == 0)
-				continue;
-			echo $curMap->id.": ";
-			echo "'".implode("','", $namesStrings)."',\n";
-		}
-	}
-
-
-	private function _getBestRule($rules, $season=-1, $episode=-1, $ab_episode=-1){
-
-		$bestRule = false;
-		$bestScore = 0;
-		foreach($rules as $curRule){
-			$curScore = 0;
-			$curRule = new OffsetRule($this->db, $curRule);
-			if($this->_checkRange($curRule->sFrom, $curRule->sTo, $season))
-				$curScore += $this->_getScore($curRule->sFrom, $curRule->sTo, $season);
-				if($this->_checkRange($curRule->eFrom, $curRule->eTo, $episode))
-					$curScore += $this->_getScore($curRule->sFrom, $curRule->sTo, $season);
-			if($curScore > $bestScore){
-				$bestScore = $curScore;
-				$bestRule = $curRule;
-			}
-		}
-
-		return $bestRule;
-	}
-
-	private function _checkRange($from,$to,$pivot){
-		return (($from <= $pivot && $pivot <= $to)||($from == -1 && $pivot <= $to)||($from <= $pivot && -1 == $to)||($pivot == -1));
-	}
-
-	private function _getScore($from,$to,$pivot){
-		$score = 0;
-		if($from = $pivot && $pivot = $to) // exact match
-			$score += 1;
-		if(($from == $pivot)||($pivot == $to)) // equal to one side
-			$score += 1;
-		if($this->_checkRange($from,$to,$pivot)) // every other match
-			$score += 1;
-		return $score;
-
-	}
-
 
 }

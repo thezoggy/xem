@@ -33,8 +33,7 @@ class DBCache{
 	}
 
 	function load($type, $namespace, $name){
-	    //TODO: refactor this to use the CI where functions see $this->getNamspaceSize()
-		$result = $this->db->query("SELECT * FROM `cache` WHERE `type` = '".$type."' AND `namespace` =  '".$namespace."' AND `name` =  '".$name."'");
+		$result = $this->db->get_where('cache', array('type' => $type, 'namespace' => $namespace, 'name' => $name));
 
 		if(rows($result)){
 			$cache = getFirst($result);

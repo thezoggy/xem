@@ -220,11 +220,27 @@ $config['cache_path'] = '';
 | Encryption Key
 |--------------------------------------------------------------------------
 |
-| If you use the Encryption class or the Session class you
-| MUST set an encryption key.  See the user guide for info.
+| Signs the session cookie. Never commit it: anyone who knows it can forge a
+| cookie and log in as any user. Set XEM_ENCRYPTION_KEY in the server
+| environment, or create application/config/encryption_key.php (gitignored,
+| see encryption_key.php-sample). Use 32+ random characters. Changing the key
+| logs everyone out.
 |
 */
-$config['encryption_key'] = 'dfghjklkjhgfzuioiugfi';
+$config['encryption_key'] = (string) getenv('XEM_ENCRYPTION_KEY');
+if ($config['encryption_key'] === '' && is_file(APPPATH.'config/encryption_key.php'))
+{
+	$config['encryption_key'] = trim((string) include(APPPATH.'config/encryption_key.php'));
+}
+$config['encryption_key_missing'] = strlen($config['encryption_key']) < 32;
+if ($config['encryption_key_missing'])
+{
+	// Fail safe: a throwaway key per request keeps cookies unforgeable and the site up,
+	// but nobody stays logged in until a real key is configured (MY_Session logs an error).
+	$config['encryption_key'] = function_exists('openssl_random_pseudo_bytes')
+		? bin2hex(openssl_random_pseudo_bytes(32))
+		: md5(uniqid(mt_rand(), TRUE)).md5(uniqid(mt_rand(), TRUE));
+}
 
 /*
 |--------------------------------------------------------------------------
