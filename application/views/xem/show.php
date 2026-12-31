@@ -279,7 +279,7 @@ var abstractConObjs = <?=$fullelement->getJSONDirectrules()?>;
 var passthruConObjs = <?=$fullelement->getJSONPassthrus()?>;
 var languages = <?=$languagesJS?>;
 </script>
-<script src="/js/shows.js"></script>
+<script src="/js/shows.js?v=<?=filemtime(FCPATH.'js/shows.js')?>"></script>
 <?else:?>
     <?if($fullelement->id):?>
         <h2><?=$fullelement->main_name?></h2>
