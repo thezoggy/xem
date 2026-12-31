@@ -145,9 +145,43 @@ function seasonKeySort($sa,$sb){
 	return $sa > $sb;
 }
 
+/**
+ * May the logged-in user edit this show or draft? Same rule as the show page: public shows need
+ * level 5, active drafts need at least the draft's lock level.
+ */
 function hasEditRight($oh, $element_id){
-    $e = new FullElement($oh, $element_id);
-    return  userHasLvl($e->status);
+    $CI =& get_instance();
+    if (!$CI->session->userdata('logged_in') || !is_numeric($element_id)) {
+        return false;
+    }
+    $element = $oh->db->get_where('elements', array('id' => (int)$element_id));
+    if (!rows($element)) {
+        return false;
+    }
+    $element = getFirst($element);
+    $level = (int)$CI->session->userdata('user_lvl');
+    $status = (int)$element['status'];
+    if ($element['parent'] != 0) {
+        return $status >= 1 && $level >= $status;
+    }
+    return $level >= 5 && $level >= $status;
+}
+
+/**
+ * The show/draft a `names`, `seasons` or `passthrus` row belongs to (0 if there is no such row).
+ * Edit actions must check rights on this, not on an element_id sent alongside the row's id.
+ */
+function elementIdOf($db, $table, $id){
+    if (!is_numeric($id)) {
+        return 0;
+    }
+    $db->select('element_id');
+    $row = $db->get_where($table, array('id' => (int)$id));
+    if (!rows($row)) {
+        return 0;
+    }
+    $row = getFirst($row);
+    return (int)$row['element_id'];
 }
 
 function userHasLvl($level){

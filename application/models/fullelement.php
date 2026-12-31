@@ -289,12 +289,15 @@ class FullElement{
         }
 
         # get id latest create_draft
-        $query = $this->db->query("SELECT `id` FROM `history` WHERE `element_id` = '".$draft_id."' AND `action` = 'create_draft' ORDER BY `time` DESC LIMIT 1");
+        $this->db->select('id');
+        $this->db->order_by('time', 'desc');
+        $this->db->limit(1);
+        $query = $this->db->get_where('history', array('element_id' => (int)$draft_id, 'action' => 'create_draft'));
         $data = $query->result_array();
         if ($query->num_rows() == 1) {
             # query for entries since create_draft id
-            $query = "SELECT * FROM `history` WHERE `element_id` = '".$draft_id."' AND `id` > ".$data[0]['id'];
-            $history_entries = $this->db->query($query);
+            $this->db->where('id >', (int)$data[0]['id']);
+            $history_entries = $this->db->get_where('history', array('element_id' => (int)$draft_id));
             $count = $history_entries->num_rows();
         } else {
             $count = 0;

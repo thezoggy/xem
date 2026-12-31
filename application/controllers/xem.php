@@ -240,6 +240,10 @@ class Xem extends SuperController {
         if(!empty($_POST)) {
             $_POST = array_map("trim", $_POST);
         }
+        if(!hasEditRight($this->oh, $_POST['element_id'])) {
+            redirect('xem/show/' . (int)$_POST['element_id']);
+            return false;
+        }
 
         if(isset($_POST['name']) && $_POST['name'] != '') {
             $name = new Name($this->oh);
@@ -270,6 +274,10 @@ class Xem extends SuperController {
         // trim all post data
         if(!empty($_POST)) {
             $_POST = array_map("trim", $_POST);
+        }
+        if(!hasEditRight($this->oh, $_POST['element_id'])) {
+            redirect('xem/show/' . (int)$_POST['element_id']);
+            return false;
         }
         $valid = true;
 
@@ -315,6 +323,12 @@ class Xem extends SuperController {
         // trim all post data
         if(!empty($_POST)) {
             $_POST = array_map("trim", $_POST);
+        }
+        // Check rights on the show the season belongs to, not only on the element_id sent with it.
+        $element_id = elementIdOf($this->db, 'seasons', $_POST['season_id']);
+        if($element_id !== (int)$_POST['element_id'] || !hasEditRight($this->oh, $element_id)) {
+            redirect('xem/show/' . (int)$_POST['element_id']);
+            return false;
         }
         $valid = true;
 
@@ -409,11 +423,16 @@ class Xem extends SuperController {
             return false;
 		}
 
-		$element = new Element($this->oh, $_POST['element_id']);
-		$element->status = (int)$_POST['lvl'];
-		$element->save();
+		$element = new Element($this->oh, (int)$_POST['element_id']);
+		$level = (int)$_POST['lvl'];
+		// Only the levels the form offers (1-3), never on deleted shows or old drafts (status < 1),
+		// and never on a show locked above the user's own level.
+		if($level >= 1 && $level <= 3 && isset($element->status) && $element->status >= 1 && $element->status <= $this->user_lvl) {
+			$element->status = $level;
+			$element->save();
+		}
 
-		redirect('xem/show/'.$_POST['element_id']);
+		redirect('xem/show/'.(int)$_POST['element_id']);
     }
 
     function clearCache() {
