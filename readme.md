@@ -120,7 +120,7 @@ Only PHP 5.x is supported at this time due to legacy codeigniter used.
 #### Database Access
 
 In MySQL 8.0 the *caching_sha2_password* is the default authentication plugin rather than *mysql_native_password*, which is the default method in MySQL 5.7 and prior.
-This project uses codeigniter 2.x which does not supprt this newer auth, so you must add a user with the legacy auth for it to work.
+This project uses codeigniter 2.x which does not support this newer auth, so you must add a user with the legacy auth for it to work.
 
 If you see this sort of error, it is because mssqli driver <> db is broken due to the auth:
 ```
@@ -157,8 +157,8 @@ We do not want `STRICT_TRANS_TABLES` or `ONLY_FULL_GROUP_BY` enabled as it can c
 
 #### Database my.cnf
 
-Rather than doing temp work arounds for the current db session, it is best to just set the workarounds in the server global config and resart. 
-Ideally before you do the inital setup.
+Rather than doing temp work arounds for the current db session, it is best to just set the workarounds in the server global config and restart. 
+Ideally before you do the initial setup.
 
 
 #### mysql >8:
