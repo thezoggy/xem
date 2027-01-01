@@ -308,11 +308,12 @@ class Xem extends SuperController {
             // if value is not a number, just set to 0
             $newSeason->season_size = 0;
         }
-        if(isset($_POST['identifier'])) {
+        $identifier = isset($_POST['identifier']) ? $_POST['identifier'] : '';
+        if($problem = seasonIdentifierProblem($this->db, $_POST['location_id'], $identifier)) {
+            $this->session->set_flashdata('error', $problem);
+            $valid = false;
+        } elseif(isset($_POST['identifier'])) {
             $newSeason->identifier = $_POST['identifier'];
-            if(($_POST['identifier'] != "") && (!preg_match('/^\d+$/', $_POST['identifier']))) {
-                $valid = false;
-            }
         }
         // make sure our data is safe to safe
         if($valid) {
@@ -357,11 +358,12 @@ class Xem extends SuperController {
             if(!preg_match('/^\d+$/', $_POST['size'])) {
                 $valid = false;
             }
-            if(isset($_POST['identifier'])) {
+            $identifier = isset($_POST['identifier']) ? $_POST['identifier'] : '';
+            if($problem = seasonIdentifierProblem($this->db, $season->location_id, $identifier)) {
+                $this->session->set_flashdata('error', $problem);
+                $valid = false;
+            } elseif(isset($_POST['identifier'])) {
                 $season->identifier = $_POST['identifier'];
-                if(($_POST['identifier'] != "") && (!preg_match('/^\d+$/', $_POST['identifier']))) {
-                    $valid = false;
-                }
             }
             $absolute_start = $_POST['absolute_start'];
             if($absolute_start == "auto" || $seasonNumber == 0) {
