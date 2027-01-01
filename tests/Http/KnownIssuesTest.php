@@ -22,7 +22,7 @@ final class KnownIssuesTest extends WritingTestCase
     public function testPageCacheIgnoresPostBodies(): void
     {
         // The page cache key is the URL only, so POSTs to a cached endpoint get the first answer.
-        // Never enable the page cache on /map/single: the show editor POSTs to it.
+        // Never enable the page cache on /map/single: clients may POST to it.
         $first = self::post(self::client(), '/map/names', ['id' => '79824', 'origin' => 'tvdb']);
         $second = self::post(self::client(), '/map/names', ['id' => '354198', 'origin' => 'tvdb']);
 

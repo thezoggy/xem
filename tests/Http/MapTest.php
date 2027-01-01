@@ -102,9 +102,9 @@ final class MapTest extends HttpTestCase
         $this->assertMatchesSnapshot((string) $this->dataName(), self::summarize('GET', $uri, $response));
     }
 
-    public function testPostSingleAsTheShowEditorSendsIt(): void
+    public function testPostSingleByXemId(): void
     {
-        // js/shows.js getAdresses() -> genericMapRequest("single", ...): a form POST with the internal ID.
+        // /map accepts form POSTs as well as GETs (the show editor used this before /api/addresses).
         $form = ['id' => 'xem_5580', 'origin' => 'tvdb', 'season' => '1', 'episode' => '1'];
         $response = self::post(self::client(), '/map/single', $form);
 
