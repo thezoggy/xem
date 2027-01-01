@@ -3,6 +3,8 @@ var conObjFrom = {};
 var conObjTo = {};
 var papers = {};
 var quickConnet = false;
+// Connections currently drawn highlighted, so unmarking touches only these and not every connection.
+var markedSVGElements = [];
 /* demostuff */
 
 // passthruConObjs = JSON.parse('{"passthru_xmaster_scene":{"fid":"xmaster","tid":"scene"},"passthru_scene_xmaster":{"fid":"scene","tid":"xmaster"},"passthru_scene_anidb":{"fid":"scene","tid":"anidb"},"passthru_anidb_scene":{"fid":"anidb","tid":"scene"},"passthru_anidb_rage":{"fid":"anidb","tid":"rage"},"passthru_rage_anidb":{"fid":"rage","tid":"anidb"},"passthru_trakt_tvdb":{"fid":"trakt","tid":"tvdb"},"passthru_tvdb_trakt":{"fid":"tvdb","tid":"trakt"},"passthru_scene_rage":{"fid":"scene","tid":"rage"},"passthru_rage_scene":{"fid":"rage","tid":"scene"},"passthru_xmaster_rage":{"fid":"xmaster","tid":"rage"},"passthru_rage_xmaster":{"fid":"rage","tid":"xmaster"},"passthru_anidb_xmaster":{"fid":"anidb","tid":"xmaster"},"passthru_xmaster_anidb":{"fid":"xmaster","tid":"anidb"}}');
@@ -11,7 +13,13 @@ function getPaperID(fname, tname) {
     return 'paper_' + fname + '_' + tname;
 }
 
-function drawCon(fname, fse, fep, tname, tse, tep, fake) {
+// Top of an episode within its column, or null when it isn't on the page.
+function episodeTop(id) {
+    var li = document.getElementById(id);
+    return li ? $(li).position().top : null;
+}
+
+function drawCon(fname, fse, fep, tname, tse, tep, fake, tops) {
     var paperID = getPaperID(fname, tname);
 
     if (typeof (papers[paperID]) == "undefined") {
@@ -30,23 +38,22 @@ function drawCon(fname, fse, fep, tname, tse, tep, fake) {
     var fID = fname + '_' + fse + '_' + fep;
     var tID = tname + '_' + tse + '_' + tep;
 
-    var fromDOM = $('#' + fID);
-    var toDOM = $('#' + tID);
+    // redraw() passes the positions it read up front (see there).
+    var f = tops ? tops[fID] : episodeTop(fID);
+    var t = tops ? tops[tID] : episodeTop(tID);
 
-    if (fromDOM.length == 0) {
+    if (f == null) {
         console.log('DOM episode missing ' + fID + ' which wanted to connect to ' + tID);
         return false;
     }
-    if (toDOM.length == 0) {
+    if (t == null) {
         console.log('DOM episode missing ' + tID + ' which wanted to connect to ' + fID);
         return false;
     }
 
     width = width + backOffset;
-    var fp = fromDOM.position();
-    var tp = toDOM.position();
-    var f = fp.top + heightOffset;
-    var t = tp.top + heightOffset;
+    f = f + heightOffset;
+    t = t + heightOffset;
     var fb = f + height;
     var tb = t + height;
     var fs = strength;
@@ -111,9 +118,8 @@ function checkConnectionValues(showTip) {
 
     var fromLi = $('div.edit.from li.episode.selected');
     var toLi = $('div.edit.to li.episode.selected');
-    clearPapers();
-    createPapers();
-    redraw();
+    // Selecting episodes only changes classes, so the connections are not redrawn here; on shows
+    // with thousands of connections that made every click freeze the page.
     if (fromLi.length == 1 && toLi.length == 1) {
         $('.connect').addClass('active');
         $('.seasonConnection.edit').addClass('ready');
@@ -430,23 +436,20 @@ function markBySVGElement(paperID, curCon) {
     curCon.attr("stroke", "#000");
     curCon.attr("stroke-width", 2);
     curCon.toFront();
+    markedSVGElements.push(curCon);
     var curConObj = conObjs[paperID][curCon.id];
     $("#" + curConObj.from).addClass('hover');
     $("#" + curConObj.to).addClass('hover');
 }
 
 function unmarkAllSVGElements() {
-
-    jQuery.each(conObjs, function (paperID, conObjIDs) {
-        jQuery.each(conObjIDs, function (conID, conObj) {
-            var curCon = papers[paperID].getById(conID);
+    jQuery.each(markedSVGElements, function (k, curCon) {
+        if (!curCon.removed) {
             curCon.attr("stroke", "#fff");
             curCon.attr("stroke-width", 1);
-            $(conObj.from).removeClass('hover');
-            $(conObj.to).removeClass('hover');
-
-        });
+        }
     });
+    markedSVGElements = [];
 }
 
 function unmarkALLLIELements() {
@@ -580,11 +583,27 @@ function clearPapers() {
     conObjFrom = {};
     conObjTo = {};
     papers = {};
+    markedSVGElements = [];
 }
 
 function redraw() {
+    // Read every position before drawing anything: each new path changes the page, so reading a
+    // position after it made the browser lay out the whole page again, once per connection.
+    var tops = {};
+    var toDraw = [];
     jQuery.each(abstractConObjs, function (k, con) {
-        drawCon(con.fid, con.fs, con.fe, con.tid, con.ts, con.te);
+        if (typeof (papers[getPaperID(con.fid, con.tid)]) == "undefined") {
+            return;
+        }
+        jQuery.each([con.fid + '_' + con.fs + '_' + con.fe, con.tid + '_' + con.ts + '_' + con.te], function (i, id) {
+            if (!(id in tops)) {
+                tops[id] = episodeTop(id);
+            }
+        });
+        toDraw.push(con);
+    });
+    jQuery.each(toDraw, function (k, con) {
+        drawCon(con.fid, con.fs, con.fe, con.tid, con.ts, con.te, false, tops);
     });
 }
 
@@ -612,7 +631,7 @@ function normalise(liID) {
     unmarkAllSVGElements();
     var fTops = [];
     var tTops = [];
-    $('div li.episode').removeClass('hover');
+    unmarkALLLIELements();
     jQuery.each([fids, tids], function (paperID, fORtIDs) {
         if (typeof (fORtIDs) != "undefined") {
             jQuery.each(fORtIDs, function (paperID, curIDs) {
@@ -1196,7 +1215,7 @@ function markHover(id, unmark) {
 
     if (unmark) {
         unmarkAllSVGElements();
-        $('div li.episode').removeClass('hover');
+        unmarkALLLIELements();
         $('.address').remove();
     }
     jQuery.each([fids, tids], function (paperID, fORtIDs) {
@@ -1207,6 +1226,7 @@ function markHover(id, unmark) {
                     svgObj.attr("stroke", "#000");
                     svgObj.attr("stroke-width", 2);
                     svgObj.toFront();
+                    markedSVGElements.push(svgObj);
                     var curConObj = conObjs[paperID][svgID];
                     $('#' + curConObj.from).addClass('hover');
                     $('#' + curConObj.to).addClass('hover');
