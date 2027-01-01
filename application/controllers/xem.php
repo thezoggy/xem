@@ -136,6 +136,11 @@ class Xem extends SuperController {
 			if(is_numeric($id)){
 				$fullElement = new FullElement($this->oh, $id);
 				$oldPublic = $fullElement->parentElement;
+				if($oldPublic && $oldPublic->status < 1){
+					// The show was deleted; publishing its draft would quietly bring it back.
+					redirect('xem/show/'.$id);
+					return false;
+				}
 				if($oldPublic){
     				$oldPublic->status = -1;
     				$oldPublic->parent = $id;
@@ -400,6 +405,14 @@ class Xem extends SuperController {
                 return true;
             }else{
                 log_message('debug', 'Deleted show '.$id);
+                // Current and pending drafts go with the show; old versions (-1) and deleted drafts (0) stay as they are.
+                $this->db->where('status >', 0);
+                $drafts = $this->db->get_where('elements', array('parent' => (int)$id));
+                foreach($drafts->result() as $row){
+                    $draft = new Element($this->oh, $row->id);
+                    $draft->status = 0;
+                    $draft->save();
+                }
                 redirect('xem/show/'.$id);
                 return true;
             }
