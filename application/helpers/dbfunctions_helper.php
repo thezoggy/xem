@@ -184,6 +184,47 @@ function elementIdOf($db, $table, $id){
     return (int)$row['element_id'];
 }
 
+/**
+ * May the visitor look at this show or draft? Public shows and active drafts are public pages;
+ * deleted shows, replaced versions and deleted drafts are for admins (level 4) only.
+ */
+function canViewElement($oh, $element_id){
+    if (!is_numeric($element_id)) {
+        return false;
+    }
+    $element = $oh->db->get_where('elements', array('id' => (int)$element_id));
+    if (!rows($element)) {
+        return false;
+    }
+    $element = getFirst($element);
+    return $element['status'] > 0 || userHasLvl(4);
+}
+
+/**
+ * Why a show name or alias can't be stored as given, or '' if it can. The columns hold 160
+ * characters of 3-byte UTF-8: longer names used to be cut off and emoji turned into "????".
+ */
+function nameProblem($name){
+    if (preg_match('//u', $name) !== 1) {
+        return 'Names must be valid UTF-8 text.';
+    }
+    if (preg_match('/[^\x{0}-\x{FFFF}]/u', $name)) {
+        return 'Names cannot contain emoji or other 4-byte characters.';
+    }
+    if (preg_match_all('/./us', $name) > 160) {
+        return 'Names are limited to 160 characters.';
+    }
+    return '';
+}
+
+/** Shortens text to $max characters (not bytes, so multi-byte characters are never cut in half). */
+function shortenText($text, $max){
+    if (preg_match_all('/./us', $text, $chars) <= $max) {
+        return $text;
+    }
+    return implode('', array_slice($chars[0], 0, $max)).'...';
+}
+
 function userHasLvl($level){
     $CI =& get_instance();
     if (!$CI->session->userdata('logged_in')) {

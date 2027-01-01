@@ -3,6 +3,8 @@ class Postman{
 	private $db = null;
 	private $oh = null;
 	private $master = null;
+	// /map (the external API) only serves public shows; the show editor's lookups via /api pass false.
+	private $publicOnly = true;
 
     public $originName;
     public $destinationNames;
@@ -14,9 +16,10 @@ class Postman{
 
     public $locations = array();
 
-	function __construct($oh, $identifier, $originName, $destinationNames=false){
+	function __construct($oh, $identifier, $originName, $destinationNames=false, $publicOnly=true){
 		$this->db = $oh->db;
 		$this->oh = $oh;
+		$this->publicOnly = $publicOnly;
 
 		$this->locations = buildLocations($this->oh);
 
@@ -84,8 +87,15 @@ class Postman{
             }
 
         }else{
+            // XEM's own id: xem_<element id>. Outside /api only public shows qualify.
             $i = explode('_', $this->identifier);
-	        $this->element = new Element($this->oh, $i[1]);
+            $row = $this->db->get_where('elements', array('id' => (int)$i[1]));
+            if(rows($row)) {
+                $row = getFirst($row);
+                if(!$this->publicOnly || ($row['parent'] == 0 && $row['status'] > 0)) {
+                    $this->element = new Element($this->oh, $row['id']);
+                }
+            }
         }
 
 	}

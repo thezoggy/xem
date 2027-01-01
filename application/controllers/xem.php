@@ -255,7 +255,9 @@ class Xem extends SuperController {
             return false;
         }
 
-        if(isset($_POST['name']) && $_POST['name'] != '') {
+        if(isset($_POST['name']) && $_POST['name'] != '' && $problem = nameProblem($_POST['name'])) {
+            $this->session->set_flashdata('error', $problem);
+        } elseif(isset($_POST['name']) && $_POST['name'] != '') {
             $name = new Name($this->oh);
             $name->name = $_POST['name'];
             $name->language = $_POST['language'];
@@ -484,6 +486,11 @@ class Xem extends SuperController {
             return false;
         }
         $newName = trim($_POST['main_name']);
+        if($problem = nameProblem($newName)) {
+            $this->session->set_flashdata('error', $problem);
+            redirect('xem/shows');
+            return false;
+        }
         if($newName != "") {
             $show = getShows($this->db, $newName);
             if(count($show) > 0 && $show != false && !isset($_POST['forceAdd'])) { // we already have a show with that name
