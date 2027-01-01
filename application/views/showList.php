@@ -41,7 +41,7 @@
     <div class="well" style="margin-bottom: 0;">
         <h2>Add Show</h2>
         <?=form_open("xem/addShow", array('class' => 'form-horizontal'))?>
-            <input id="newElementName" name="main_name" class="input-large">
+            <input id="newElementName" name="main_name" class="input-large" maxlength="160">
             <label class="checkbox" for="forceAdd"><input type="checkbox" name="forceAdd" id="forceAdd"> I know what I am doing</label>
             <input type="submit" value="Add" class="btn btn-danger">
         </form>

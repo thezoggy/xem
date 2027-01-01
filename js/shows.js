@@ -1083,7 +1083,7 @@ function saveNewName(newName) {
     params.element_id = elementID;
     params.name = newName;
 
-    genericRequest("saveNewName", params, fakeResHandler, genericResponseError);
+    genericRequest("saveNewName", params, fakeResHandler, nameRejected);
 }
 
 function saveAltenativeName(nameID, newName) {
@@ -1092,7 +1092,13 @@ function saveAltenativeName(nameID, newName) {
     params.element_id = element_id;
     params.name_id = nameID;
     params.name = newName;
-    genericRequest("saveAltenativeName", params, fakeResHandler, genericResponseError);
+    genericRequest("saveAltenativeName", params, fakeResHandler, nameRejected);
+}
+
+// the inline editor already shows the new name, so put the stored one back after saying why
+function nameRejected(data, params, response) {
+    alert(response && response.message ? response.message : 'The name could not be saved.');
+    location.reload();
 }
 function deleteAltenativeName(nameID) {
     var element_id = parseInt($('#element').dataset('id'));
@@ -1113,13 +1119,12 @@ function saveSeasonValues(location, season) {
 }
 
 function getAdresses(origin, season, episode) {
-    var element_id = parseInt($('#element').dataset('id'));
     var params = new Params();
-    params.id = 'xem_' + element_id;
+    params.element_id = parseInt($('#element').dataset('id'));
     params.origin = origin;
     params.season = season;
     params.episode = episode;
-    genericMapRequest("single", params, showAdresses, genericResponseError);
+    genericRequest("addresses", params, showAdresses, genericResponseError);
 
 }
 

@@ -172,6 +172,10 @@ class Api extends CI_Controller {
 			$this->_fullOut('failure',array(),"not enough rights");
 			return false;
 		}
+		if($problem = nameProblem($_POST['name'])) {
+			$this->_fullOut('failure',array(),$problem);
+			return false;
+		}
 		$element = new Element($this->oh, $_POST['element_id']);
 		$element->main_name = $_POST['name'];
 		$element->save();
@@ -182,6 +186,10 @@ class Api extends CI_Controller {
 	function saveAltenativeName(){
 		if(!hasEditRight($this->oh, $_POST['element_id']) || elementIdOf($this->db, 'names', $_POST['name_id']) !== (int)$_POST['element_id']) {
 			$this->_fullOut('failure',array(),"not enough rights");
+			return false;
+		}
+		if($problem = nameProblem($_POST['name'])) {
+			$this->_fullOut('failure',array(),$problem);
 			return false;
 		}
 		$name = new Name($this->oh, $_POST['name_id']);
@@ -282,12 +290,40 @@ class Api extends CI_Controller {
 		$this->_fullOut('success',$out);
     }
 
+	/**
+	 * Where an episode of the show/draft being viewed lands in the other columns (the show editor's
+	 * episode click). Unlike /map this also covers drafts, and for admins deleted shows and versions.
+	 */
+	function addresses(){
+		if(!isset($_POST['element_id']) || !canViewElement($this->oh, $_POST['element_id'])) {
+			$this->_fullOut('failure',array(),"not enough rights");
+			return false;
+		}
+		if(!isset($_POST['origin'])) {
+			$this->_fullOut('failure',array(),"missing origin");
+			return false;
+		}
+		$p = new Postman($this->oh, 'xem_'.(int)$_POST['element_id'], $_POST['origin'], false, false);
+		if(!$p->element) {
+			$this->_fullOut('failure',array(),"unknown origin");
+			return false;
+		}
+		$season = isset($_POST['season']) ? $_POST['season'] : null;
+		$episode = isset($_POST['episode']) ? $_POST['episode'] : null;
+		$absolute = isset($_POST['absolute']) ? $_POST['absolute'] : null;
+		$this->_fullOut('success',$p->resolveAddress($season, $episode, $absolute));
+	}
+
     function nameUpdate(){
 		if(!$this->session->userdata('logged_in')) {
 			redirect('user/login');
 		}
 		if(!hasEditRight($this->oh, elementIdOf($this->db, 'names', $_POST['name_id']))) {
 			$this->_fullOut('failure',array(),"not enough rights");
+			return false;
+		}
+		if(isset($_POST['name']) && $_POST['name'] != '' && $problem = nameProblem($_POST['name'])) {
+			$this->_fullOut('failure',array(),$problem);
 			return false;
 		}
         $name = new Name($this->oh, $_POST['name_id']);

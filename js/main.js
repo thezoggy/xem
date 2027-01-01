@@ -33,21 +33,6 @@ function genericRequest(curFunction, params, success_callback, error_callback) {
     		}
     });
 }
-// TODO: refactor !!!
-function genericMapRequest(curFunction, params, success_callback, error_callback) {
-
-    var apiUrl = '/map/' + curFunction;
-    $.ajax( { type : "POST",
-            url : apiUrl,
-            data : params,
-            dataType : 'json',
-            success : function(data) {
-                checkForError(data, params, success_callback, error_callback);
-            }, error : function(data) {
-                genericRequestError(data, params);
-            }
-    });
-}
 
 function fakeResHandler(){}
 
@@ -78,7 +63,7 @@ function checkForError(response, params, success_callback, error_callback) {
         }
         console.log(response);
         if (error_callback)
-            error_callback(response.data, params);
+            error_callback(response.data, params, response);
     } else {
         console.log("Reg successful for: " + params);
         connectionStatus = true;

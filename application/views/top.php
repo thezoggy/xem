@@ -53,7 +53,7 @@ made at http://patorjk.com/software/taag/ with font Georgia11
         <script src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.3.0/raphael.min.js"></script>
 
         <!-- own stuff -->
-        <script src="<?php echo base_url();?>js/main.js"></script>
+        <script src="<?php echo base_url();?>js/main.js?v=<?=filemtime(FCPATH.'js/main.js')?>"></script>
         <script src="<?php echo base_url();?>js/xem.logo.js"></script>
 
     </head>
@@ -142,12 +142,12 @@ made at http://patorjk.com/software/taag/ with font Georgia11
                                     <option value="choose" <?if(!isset($fullelement)){echo 'selected="selected"';} ?>>Choose a Show</option>
                                     <?foreach($shows as $row):?>
                                         <option value="<?=$row->id?>"  <?if(isset($fullelement)){if($fullelement->id==$row->id) echo 'selected="selected"';} ?>>
-                                            <?php echo strlen($row->main_name) > 40 ? substr($row->main_name,0,40)."..." : $row->main_name; ?>
+                                            <?php echo htmlspecialchars(shortenText($row->main_name, 40), ENT_QUOTES, 'UTF-8'); ?>
                                         </option>
                                     <?endforeach?>
                                 </select>
                                 <div id="newStuff" class="hide form-inline">
-                                    <input id="newElementName" type="text" name="main_name" class="search-query" <?=$disabled?>/>
+                                    <input id="newElementName" type="text" name="main_name" class="search-query" maxlength="160" <?=$disabled?>/>
                                     <div class="btn-group">
                                         <input type="button" value="Cancel" id="cancelNewElement" class="btn btn-danger" <?=$disabled?>/>
                                         <input type="submit" value="Add" id="addNewElement" class="btn btn-primary" <?=$disabled?>/>
@@ -175,6 +175,13 @@ made at http://patorjk.com/software/taag/ with font Georgia11
         <button class="close" data-dismiss="alert">&times;</button>
         <strong>Warning!</strong> Development : This site could break at any moment, be aware!
     </div>
+
+    <?if($flashError = $this->session->flashdata('error')):?>
+    <div class="alert alert-error">
+        <button class="close" data-dismiss="alert">&times;</button>
+        <?=htmlspecialchars($flashError, ENT_QUOTES, 'UTF-8')?>
+    </div>
+    <?endif?>
 
     <div class="container-fluid">
         <div class="row-fluid">
