@@ -37,8 +37,12 @@ accounts (all with the password `xem-dev`) and a small slice of real shows
 
 The 10 shows keep their prod IDs, so their `/map` output matches thexem.info. They were picked to
 cover locked, deleted and draft shows, anime absolute numbering, passthrus and per-season names (see
-`scripts/build-fixtures.sh`). Catalog-wide endpoints such as `/map/havemap` and `/map/allNames` only
-list these shows.
+`scripts/build-fixtures.sh`).
+
+`docker/db/init/04-large-show.sql` adds a synthetic show for performance work: "XEM Load Test
+(synthetic)" (`/xem/show/90000`, tvdb id `9990001`). It is shaped like prod's largest mapping, with
+about 2,000 direct rules across 71 seasons. The `xem` database loads it; the test suite's database
+doesn't. Catalog-wide endpoints such as `/map/havemap` and `/map/allNames` only list these shows.
 
 * `scripts/reset-db.sh` rebuilds `xem` from these files, discarding local edits. It also accepts
   another database name (for example `scripts/reset-db.sh xem_test`) and never touches `xem_prod`.
@@ -88,8 +92,9 @@ UPDATE_SNAPSHOTS=1 docker compose run --rm tests   # rewrite expected output aft
 ```
 
 * The tests run against a second copy of the app (`app-test`, also at http://localhost:8081) on its
-  own `xem_test` database. That database is rebuilt from the same SQL files as `xem` at the start of
-  each run and before every test that changes data. `xem` and `xem_prod` are never touched.
+  own `xem_test` database. That database is rebuilt from the same SQL files as `xem` (without the
+  synthetic large show) at the start of each run and before every test that changes data. `xem` and
+  `xem_prod` are never touched.
 * `/map` and `/api` responses are compared with `tests/snapshots/`: status, caching headers, cookies
   and the JSON body (value types count, key order doesn't). Pages are compared as summaries: title,
   redirect, linked shows and the forms each user level gets.

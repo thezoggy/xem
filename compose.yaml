@@ -48,6 +48,7 @@ services:
       - ./project_meta_data/xem.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./docker/db/init/02-test-users.sql:/docker-entrypoint-initdb.d/02-test-users.sql:ro
       - ./docker/db/init/03-fixtures.sql:/docker-entrypoint-initdb.d/03-fixtures.sql:ro
+      - ./docker/db/init/04-large-show.sql:/docker-entrypoint-initdb.d/04-large-show.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 30s

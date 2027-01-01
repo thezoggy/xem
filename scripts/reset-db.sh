@@ -36,7 +36,7 @@ db_root -e "DROP DATABASE IF EXISTS \`$DB\`;
 	CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 	GRANT ALL PRIVILEGES ON \`$DB\`.* TO 'xem'@'%';"
 
-for file in project_meta_data/xem.sql docker/db/init/02-test-users.sql docker/db/init/03-fixtures.sql; do
+for file in project_meta_data/xem.sql docker/db/init/02-test-users.sql docker/db/init/03-fixtures.sql docker/db/init/04-large-show.sql; do
 	echo "Loading $file"
 	db_root "$DB" < "$file"
 done
