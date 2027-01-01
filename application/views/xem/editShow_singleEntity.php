@@ -44,8 +44,17 @@ $curElementLocation = null;
 							<label>Size</label><input class="season" name="size" autocomplete="off" maxlength="4" value="<?if($curElementLocation->season_size == -1)echo '0';else echo $curElementLocation->season_size?>" <?=$disabled?>/>
 						</li>
                         <?if(!($curLocation->name == 'master' || $curLocation->name == 'scene')):?>
+						<?
+						// tvdb uses one id for the whole series, so a season without its own id starts with the one it
+						// inherits. anidb usually has a separate id per season, so there it's only a hint.
+						$identifierValue = $curElementLocation->identifier;
+						$identifierHint = '';
+						if(!$identifierValue && isset($lastIdentifier)) {
+							if($curLocation->name == 'tvdb') $identifierValue = $lastIdentifier; else $identifierHint = $lastIdentifier;
+						}
+						?>
 						<li>
-							<label>Identifier</label><input class="season" maxlength="11" autocomplete="off" name="identifier" value="<?=$curElementLocation->identifier?>" <?=$disabled?>/>
+							<label>Identifier</label><input class="season" maxlength="11" autocomplete="off" name="identifier" required inputmode="numeric" pattern="[0-9]+" title="Numbers only" value="<?=htmlspecialchars($identifierValue, ENT_QUOTES, 'UTF-8')?>"<?if($identifierHint):?> placeholder="<?=htmlspecialchars($identifierHint, ENT_QUOTES, 'UTF-8')?>"<?endif?> <?=$disabled?>/>
 						</li>
                         <?endif?>
 						<li>
@@ -78,13 +87,17 @@ $curElementLocation = null;
 
 			<?if($editRight):?>
 			<div class="newSeason">
-				<?=form_open("xem/newSeason", array('class'=>'form-inline'))?>
+				<?=form_open("xem/newSeason", array('class'=>'form-inline', 'id'=>'newSeason_'.$curLocation->name))?>
 					<?=form_hidden("element_id",$fullelement->id)?>
 					<?=form_hidden("location_id",$curLocation->id)?>
 					<ul>
 						<li><label>Season</label><input class="season" name="season" autocomplete="off" maxlength="5" value="<? if(isset($curElementLocation->season)) echo $curElementLocation->season+1?>" <?=$disabled?>/></li>
 						<li><label>Size</label><input class="season" name="season_size" autocomplete="off" maxlength="4" value="" <?=$disabled?>/></li>
-						<li><label>Identifier</label><input class="season disabled" name="identifier" autocomplete="off" maxlength="11" <?if($curLocation->name == 'master' || $curLocation->name == 'scene'):?>disabled=""<?endif?> <?if(isset($lastIdentifier)):?>placeholder="<?=$lastIdentifier?>"<?endif;?>/></li>
+						<?if($curLocation->name == 'master' || $curLocation->name == 'scene'):?>
+						<li><label>Identifier</label><input class="season disabled" name="identifier" autocomplete="off" maxlength="11" disabled=""/></li>
+						<?else:?>
+						<li><label>Identifier</label><input class="season disabled" name="identifier" autocomplete="off" maxlength="11" required inputmode="numeric" pattern="[0-9]+" title="Numbers only" <?if(isset($lastIdentifier)):?><?=$curLocation->name == 'tvdb' ? 'value' : 'placeholder'?>="<?=htmlspecialchars($lastIdentifier, ENT_QUOTES, 'UTF-8')?>"<?endif;?> <?=$disabled?>/></li>
+						<?endif?>
 						<li style="margin: 3px 0;"><input class="btn btn-primary btn-block" type="submit" value="Add New Season" <?=$disabled?>/></li>
 					</ul>
 				</form>
