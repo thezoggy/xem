@@ -25,19 +25,20 @@
                     <li><?=anchor("#","<i class='icon-minus-sign'></i> QuickConnect OFF", array('id'=>'toggleQC', 'title'=>'If QuickConnect is ON a direct connection will be made as soon two episodes are marked.', 'onclick'=>'toggleQC(); return false;') )?></li>
                 <?endif?>
                 <?if(grantAccess(3)):?>
+                    <?if($fullelement->status >= 1):?>
                     <li>
                         <?=form_open("xem/setLockLevel",array('id'=>'setLockLevelForm'))?>
                         <?=form_hidden("element_id",$fullelement->id)?>
-                        <div class="btnWrapper"><i class='icon-lock'></i> Lock Level at
+                        <div class="btnWrapper"><i class='icon-lock'></i> Lock
                             <select name="lvl" onchange="if (this.value) this.form.submit();">
-                                <option value="">Choose</option>
-                                <?for($i = 1; $i <= 3; $i++):?>
-                                <option value="<?=$i?>" <?if($fullelement->status == $i){ echo 'selected="selected"';} ?>><?=$i?></option>
-                                <?endfor?>
+                                <?foreach(lockLevelOptions($fullelement->status, $fullelement->isDraft, $user_lvl) as $value => $label):?>
+                                <option value="<?=$value?>"<?if($value === ''){ echo ' selected="selected"';} ?>><?=$label?></option>
+                                <?endforeach?>
                             </select>
                         </div>
                         </form>
                     </li>
+                    <?endif?>
 
                     <?if(!$fullelement->isDraft):?>
                         <li class="divider"></li>
@@ -200,18 +201,20 @@
                 <li><label title="If QuickConnect is ON a direct connection will be made as soon two episodes are marked.">QuickConnect</label><input type="button" value="OFF" onclick="if(quickConnet){quickConnet = false; $(this).val('OFF')}else{quickConnet = true; $(this).val('ON')}" class="btn btn-mini" /></li>
                 <?endif?>
                 <?if(grantAccess(3)):?>
+                <?if($fullelement->status >= 1):?>
                 <li>
                     <?=form_open("xem/setLockLevel",array('id'=>'deleteShowForm'))?>
                     <?=form_hidden("element_id",$fullelement->id)?>
 
-                    <label>Lock Level</label><select name="lvl">
-                        <?for($i = 1; $i <= 3; $i++):?>
-                        <option value="<?=$i?>" <?if($fullelement->status == $i){ echo 'selected="selected"';} ?>><?=$i?></option>
-                        <?endfor?>
+                    <label>Lock</label><select name="lvl">
+                        <?foreach(lockLevelOptions($fullelement->status, $fullelement->isDraft, $user_lvl) as $value => $label):?>
+                        <option value="<?=$value?>"<?if($value === ''){ echo ' selected="selected"';} ?>><?=$label?></option>
+                        <?endforeach?>
                         </select>
                         <input type="submit" value="Set" class="btn btn-mini"/>
                     </form>
                 </li>
+                <?endif?>
 
                 <?if(!$fullelement->isDraft):?>
                 <li>
