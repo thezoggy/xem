@@ -48,12 +48,12 @@ final class EditFlowTest extends WritingTestCase
 
     public function testNewSeasonOnADraft(): void
     {
-        $form = ['element_id' => self::DRAFT, 'location_id' => '2', 'season' => '4', 'season_size' => '12', 'identifier' => ''];
+        $form = ['element_id' => self::DRAFT, 'location_id' => '2', 'season' => '4', 'season_size' => '12', 'identifier' => '340234'];
         $response = self::post(self::loginAs('test_user'), '/xem/newSeason', $form);
 
         self::assertRedirectsTo('/xem/draft/5330', $response);
         self::assertSame(
-            ['season_size' => 12, 'identifier' => '', 'absolute_start' => 0, 'episode_start' => 1],
+            ['season_size' => 12, 'identifier' => '340234', 'absolute_start' => 0, 'episode_start' => 1],
             Database::row('SELECT season_size, identifier, absolute_start, episode_start FROM seasons WHERE element_id = ? AND location_id = 2 AND season = 4', [self::DRAFT]),
         );
     }
@@ -71,7 +71,7 @@ final class EditFlowTest extends WritingTestCase
         $user = self::loginAs('test_user');
         $season = Database::row('SELECT id FROM seasons WHERE element_id = ? AND location_id = 2 AND season = 3', [self::DRAFT]);
         $form = ['season_id' => (string) $season['id'], 'element_id' => self::DRAFT, 'season' => '3', 'size' => '15',
-                 'identifier' => '', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => ''];
+                 'identifier' => '340234', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => ''];
 
         self::assertRedirectsTo('/xem/draft/5330', self::post($user, '/xem/editSeason', $form));
         self::assertSame(15, Database::value('SELECT season_size FROM seasons WHERE id = ?', [$season['id']]));
@@ -98,7 +98,7 @@ final class EditFlowTest extends WritingTestCase
         // Edit the draft first: tvdb season 3 grows from 10 to 12 episodes.
         $season = Database::row('SELECT id FROM seasons WHERE element_id = ? AND location_id = 2 AND season = 3', [self::DRAFT]);
         self::post(self::loginAs('test_user'), '/xem/editSeason', ['season_id' => (string) $season['id'], 'element_id' => self::DRAFT,
-            'season' => '3', 'size' => '12', 'identifier' => '', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => '']);
+            'season' => '3', 'size' => '12', 'identifier' => '340234', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => '']);
         Database::clearCaches();
         self::assertCount(50, self::json(self::client()->get('/map/all?id=340234&origin=tvdb'))['data'], 'drafts are not public');
 
@@ -154,8 +154,8 @@ final class EditFlowTest extends WritingTestCase
     {
         $draft = self::DRAFT;
         yield 'add a name' => [$draft, '/xem/newAlternativeName', ['element_id' => $draft, 'name' => 'Desencanto', 'language' => 'es', 'season' => 'all']];
-        yield 'add a season' => [$draft, '/xem/newSeason', ['element_id' => $draft, 'location_id' => '2', 'season' => '4', 'season_size' => '10', 'identifier' => '']];
-        yield 'edit a season' => [$draft, '/xem/editSeason', ['season_id' => 'tvdb season 3', 'element_id' => $draft, 'season' => '3', 'size' => '12', 'identifier' => '', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => '']];
+        yield 'add a season' => [$draft, '/xem/newSeason', ['element_id' => $draft, 'location_id' => '2', 'season' => '4', 'season_size' => '10', 'identifier' => '340234']];
+        yield 'edit a season' => [$draft, '/xem/editSeason', ['season_id' => 'tvdb season 3', 'element_id' => $draft, 'season' => '3', 'size' => '12', 'identifier' => '340234', 'absolute_start' => 'auto', 'episode_start' => '1', 'delete' => '']];
         yield 'delete a season' => [$draft, '/xem/editSeason', ['season_id' => 'tvdb season 3', 'element_id' => $draft, 'delete' => 'true']];
         yield 'add a rule' => [$draft, '/api/saveCon', ['elementID' => $draft, 'fID' => '2', 'tID' => '6', 'fSeason' => '1', 'fEpisode' => '1', 'tSeason' => '1', 'tEpisode' => '2']];
         yield 'add a passthru' => [$draft, '/api/savePassthru', ['element_id' => $draft, 'id' => '0', 'origin' => 'tvdb', 'destination' => 'scene', 'type' => 'sxxexx']];
@@ -241,6 +241,44 @@ final class EditFlowTest extends WritingTestCase
 
         self::assertRedirectsTo('/xem/show/5580', self::post(self::loginAs('test_editor'), '/xem/setLockLevel', ['element_id' => '5580', 'lvl' => '3']));
         self::assertSame(3, Database::value('SELECT status FROM elements WHERE id = 5580'));
+    }
+
+    /** @return iterable<string, array{string, string, ?int, list<array{string, string}>}> */
+    public static function lockMenus(): iterable
+    {
+        yield 'editor, unlocked show' => ['test_editor', '/xem/show/5580', null, [
+            ['', 'Keep: not locked (level 1)'], ['2', 'Lock to level 2 and up'], ['3', 'Lock to level 3 and up']]];
+        yield 'editor, show locked at 3' => ['test_editor', '/xem/show/500', null, [
+            ['', 'Keep: level 3 and up'], ['2', 'Lock to level 2 and up'], ['1', 'Clear lock: anyone logged in']]];
+        yield 'editor, show locked above them' => ['test_editor', '/xem/show/4945', null, [['', 'Keep: level 4 and up']]];
+        yield 'admin, show locked at 4' => ['test_admin', '/xem/show/4945', null, [
+            ['', 'Keep: level 4 and up'], ['2', 'Lock to level 2 and up'], ['3', 'Lock to level 3 and up'], ['1', 'Clear lock: anyone logged in']]];
+        yield 'editor, pending draft' => ['test_editor', '/xem/draft/5330', 4, [['', 'Keep: public request pending (level 4)']]];
+        yield 'admin, pending draft' => ['test_admin', '/xem/draft/5330', 4, [
+            ['', 'Keep: public request pending (level 4)'],
+            ['2', 'Lock to level 2 and up (withdraws the public request)'],
+            ['3', 'Lock to level 3 and up (withdraws the public request)'],
+            ['1', 'Clear lock: anyone logged in (withdraws the public request)']]];
+        yield 'admin, deleted show' => ['test_admin', '/xem/show/234', null, []];
+    }
+
+    /** @param list<array{string, string}> $expected value and label of each option, keep (selected) first */
+    #[DataProvider('lockMenus')]
+    public function testTheLockMenuOffersKeepChangeOrClear(string $user, string $page, ?int $draftStatus, array $expected): void
+    {
+        if ($draftStatus !== null) {
+            Database::execute('UPDATE elements SET status = ? WHERE id = ?', [$draftStatus, self::DRAFT]);
+        }
+        $html = (string) self::loginAs($user)->get($page)->getBody();
+
+        preg_match_all('~<select name="lvl"[^>]*>(.*?)</select>~s', $html, $selects);
+        $menus = array_map(static function (string $select): array {
+            preg_match_all('~<option value="([^"]*)"( selected="selected")?>([^<]*)</option>~', $select, $options, PREG_SET_ORDER);
+            return array_map(static fn (array $o): array => [$o[1], trim($o[3]), $o[2] !== ''], $options);
+        }, $selects[1]);
+        $expected = array_map(static fn (array $o): array => [$o[0], $o[1], $o[0] === ''], $expected);
+
+        self::assertSame($expected === [] ? [] : [$expected, $expected], $menus, 'menu and toolbox');
     }
 
     public function testAddShow(): void

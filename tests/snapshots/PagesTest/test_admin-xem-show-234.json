@@ -13,7 +13,6 @@
         "/xem/addShow",
         "/xem/clearCache",
         "/xem/editSeason",
-        "/xem/setLockLevel",
         "/xem/unDeleteShow"
     ]
 }

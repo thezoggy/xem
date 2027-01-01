@@ -133,8 +133,8 @@ final class SecurityTest extends WritingTestCase
         yield 'deleted show would be restored' => ['test_editor', '234', '1', 0];
         yield 'within the rules' => ['test_editor', '5580', '2', 2];
         yield 'admin unlocks a level 4 show' => ['test_admin', '4945', '2', 2];
-        // The form's "Choose" option submits an empty value; (int) '' is 0, which used to delete the show.
-        yield 'empty "Choose" option' => ['test_editor', '5580', '', 1];
+        // The form's "Keep" option submits an empty value; (int) '' is 0, which used to delete the show.
+        yield 'empty "Keep" option' => ['test_editor', '5580', '', 1];
     }
 
     #[DataProvider('lockLevelChanges')]
