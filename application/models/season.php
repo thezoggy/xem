@@ -7,8 +7,8 @@ class Season extends DBObject{
       	parent::__construct($oh, $dataFields, $id);
 	}
 
-	function save($load=true) {
-      	parent::save($load);
+	function save($load=true, $silent=false) {
+		parent::save($load, $silent);
       	if(isset($this->diff['season_size'])){
 	        if((int)$this->diff['season_size'] < $this->initialData['season_size']){
 	            log_message('debug', 'Season size went down. Checking if we need to delete some direct connections');
@@ -62,6 +62,28 @@ class Season extends DBObject{
     	        }
 	        }
       	}
+	}
+
+	/**
+	 * A season's direct rules go with it. Left behind, they are invisible in the editor (it can't
+	 * draw them) but /map still follows them.
+	 */
+	function delete($silent=false){
+		if(!$this->id){
+			$this->load();
+		}
+		if($this->id){
+			$location = (int)$this->location_id;
+			$season = (int)$this->season;
+			$this->db->where('element_id', (int)$this->element_id);
+			$this->db->where("((origin_id = $location AND origin_season = $season) OR (destination_id = $location AND destination_season = $season))", NULL, FALSE);
+			$rules = $this->db->get('directrules');
+			foreach($rules->result() as $row){
+				$rule = new Directrule($this->oh, $row->id);
+				$rule->delete($silent);
+			}
+		}
+		return parent::delete($silent);
 	}
 }
 
