@@ -225,6 +225,55 @@ function shortenText($text, $max){
     return implode('', array_slice($chars[0], 0, $max)).'...';
 }
 
+/**
+ * Why a season's identifier can't be stored as given, or '' if it can. Identifiers are numbers. Every
+ * location other than scene and master needs one: /map only finds a season by its stored identifier.
+ */
+function seasonIdentifierProblem($db, $location_id, $identifier){
+    $location = $db->get_where('locations', array('id' => (int)$location_id));
+    if (!rows($location)) {
+        return 'Unknown location.';
+    }
+    $location = getFirst($location);
+    if ($identifier === null || $identifier === '') {
+        return in_array($location['name'], array('scene', 'master')) ? '' : 'Enter the '.$location['name'].' id for this season.';
+    }
+    if (!preg_match('/^\d+$/', $identifier)) {
+        return 'The '.$location['name'].' id must be a number.';
+    }
+    return '';
+}
+
+/**
+ * The lock-level menu for a show or draft at lock level $status, as value => label. '' keeps the current
+ * lock; the other choices are the levels setLockLevel accepts (1-3) up to the user's own level, and none
+ * when the lock is above the user's level. Setting a level on a pending draft (4) withdraws its request.
+ */
+function lockLevelOptions($status, $isDraft, $userLevel){
+    $status = (int)$status;
+    if ($status == 1) {
+        $keep = 'Keep: not locked (level 1)';
+    } elseif ($status == 4 && $isDraft) {
+        $keep = 'Keep: public request pending (level 4)';
+    } else {
+        $keep = 'Keep: level '.$status.' and up';
+    }
+    $options = array('' => $keep);
+    if ($status > $userLevel) {
+        return $options;
+    }
+    $note = ($status == 4 && $isDraft) ? ' (withdraws the public request)' : '';
+    for ($level = 2; $level <= 3 && $level <= $userLevel; $level++) {
+        if ($level != $status) {
+            $options[$level] = 'Lock to level '.$level.' and up'.$note;
+        }
+    }
+    if ($status != 1) {
+        $options[1] = 'Clear lock: anyone logged in'.$note;
+    }
+    return $options;
+}
+
 function userHasLvl($level){
     $CI =& get_instance();
     if (!$CI->session->userdata('logged_in')) {
