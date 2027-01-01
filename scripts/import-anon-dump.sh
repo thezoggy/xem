@@ -40,6 +40,14 @@ if [ "$markers" -lt 1 ]; then
 	echo "Refusing to import: no \`_anonymized\` table in $dump (not a scrubbed dump?)" >&2
 	exit 1
 fi
+# The scrub step keeps the original emails and nicks in _pii_terms for its leftover check and must
+# drop it before exporting.
+pii=$(read_dump | grep -c '`_pii_terms`' || true)
+if [ "$pii" -gt 0 ]; then
+	echo "Refusing to import: $dump still contains the \`_pii_terms\` table (original emails and" >&2
+	echo "nicknames). Delete this dump and export again after: DROP TABLE _pii_terms;" >&2
+	exit 1
+fi
 
 if ! db_root -e 'SELECT 1' >/dev/null 2>&1; then
 	echo "Database container is not running. Start it with: docker compose up -d db" >&2

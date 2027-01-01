@@ -59,8 +59,9 @@ cp .env.example .env           # then set DB_NAME=xem_prod
 docker compose up -d
 ```
 
-The import script refuses dumps without the `_anonymized` marker table and replaces the `xem_prod`
-database each time. Only the four test accounts can log in to it.
+The import script refuses dumps without the `_anonymized` marker table or still containing the scrub
+step's `_pii_terms` table, and replaces the `xem_prod` database each time. Only the four test
+accounts can log in to it.
 
 ### Everyday commands
 
